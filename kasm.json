@@ -3,7 +3,7 @@
   "workspacecount": 1,
   "icon": "containerws.svg",
   "description": "Ubuntu desktop for Kasm with Chrome, Visual Studio Code, Cursor, Terminal, VLC, and ContainerWS.",
-  "list_url": "https://izetmolla.github.io/kasm/",
+  "list_url": "https://raw.githubusercontent.com/izetmolla/containerws/refs/heads/main/",
   "contact_url": "https://github.com/izetmolla/containerws",
   "channels": [],
   "default_channel": null,
