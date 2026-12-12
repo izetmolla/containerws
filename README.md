@@ -395,7 +395,7 @@ Preflight must pass before any tag is created. Use `--skip-build` / `--skip-pref
 
 Local app build only: `./scripts/build.sh` or `task build`.
 
-Tooling versions: **Go 1.27.x**, **Node 24.x**, **pnpm 10**.
+Tooling versions: **Go 1.27.5**, **Node 24.x**, **pnpm 10**.
 
 ### Homebrew tap
 
