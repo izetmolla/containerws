@@ -7,7 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"os/user"
-	"sort"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -26,7 +26,6 @@ var commonGroupSet = func() map[string]struct{} {
 	}
 	return m
 }()
-
 
 // CommonShells are typical login shells offered in the UI.
 var CommonShells = []string{
@@ -301,7 +300,7 @@ func ListGroups() ([]string, error) {
 	if err := sc.Err(); err != nil {
 		return out, err
 	}
-	sort.Strings(out)
+	slices.Sort(out)
 	return out, nil
 }
 
@@ -437,7 +436,7 @@ func ListLoginAccounts() ([]Account, error) {
 		}
 		out = append(out, *acc)
 	}
-	sort.Slice(out, func(i, j int) bool { return out[i].Username < out[j].Username })
+	slices.SortFunc(out, func(a, b Account) int { return strings.Compare(a.Username, b.Username) })
 	return out, nil
 }
 
@@ -473,7 +472,7 @@ func lookupShell(username string) string {
 	}
 	prefix := username + ":"
 	for line := range strings.SplitSeq(string(data), "\n") {
-		if !strings.HasPrefix(line, prefix) {
+		if _, ok := strings.CutPrefix(line, prefix); !ok {
 			continue
 		}
 		parts := strings.Split(line, ":")

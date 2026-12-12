@@ -19,6 +19,7 @@ func (cc *Controller) GetNavigationData(ctx context.Context, containerID string,
 	k8sOn := models.ModuleEnabled(db, models.OptionKubernetesModuleEnabled)
 	proxyOn := models.ModuleEnabled(db, models.OptionProxymanagerModuleEnabled)
 	brewOn := models.BrewModuleEnabled(db)
+	ztOn := models.ModuleEnabled(db, models.OptionCfZeroTrustModuleEnabled)
 
 	for _, group := range navigations.BuiltIn() {
 		if group.ID == "builtin-docker" && !dockerOn {
@@ -31,6 +32,9 @@ func (cc *Controller) GetNavigationData(ctx context.Context, containerID string,
 			continue
 		}
 		if group.ID == "builtin-brew" && !brewOn {
+			continue
+		}
+		if group.ID == "builtin-cfzerotrust" && !ztOn {
 			continue
 		}
 		// Nested under Workspace children.
@@ -47,6 +51,9 @@ func (cc *Controller) GetNavigationData(ctx context.Context, containerID string,
 					continue
 				}
 				if child.ID == "builtin-brew" && !brewOn {
+					continue
+				}
+				if child.ID == "builtin-cfzerotrust" && !ztOn {
 					continue
 				}
 				kids = append(kids, child)

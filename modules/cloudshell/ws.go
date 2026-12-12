@@ -54,8 +54,8 @@ func (cc *controller) HandleTerminalWS(conn *websocket.Conn) {
 	title := conn.Query("title")
 
 	var (
-		ms   *managedSession
-		err  error
+		ms  *managedSession
+		err error
 	)
 
 	if resumeID != "" {
@@ -280,7 +280,6 @@ func startPTYSession(cliUser *cliUserContext) (*ptySession, error) {
 func applyLinuxCredentials(cmd *exec.Cmd, username string) {
 	applyUnixCredentials(cmd, username)
 }
-
 
 func (s *ptySession) Resize(cols, rows uint16) error {
 	if s == nil || s.ptmx == nil {

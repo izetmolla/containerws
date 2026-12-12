@@ -4,22 +4,23 @@ import (
 	"strings"
 	"time"
 
-	"github.com/google/uuid"
+	"uuid"
+
 	"gorm.io/gorm"
 )
 
 // ProxyRedirect is a host/path redirect rule.
 type ProxyRedirect struct {
-	ID       string `json:"id" gorm:"primaryKey;type:text"`
-	Name     string `json:"name" gorm:"size:255;not null"`
-	Enabled  bool   `json:"enabled" gorm:"not null;default:true;index"`
-	FromHost string `json:"from_host" gorm:"size:255;not null;index"`
-	FromPath string `json:"from_path" gorm:"size:512;not null;default:/"`
-	ToURL    string `json:"to_url" gorm:"size:2048;not null"`
-	StatusCode int  `json:"status_code" gorm:"not null;default:301"` // 301|302|307|308
-	PreservePath bool `json:"preserve_path" gorm:"not null;default:false"`
-	OrderNr  int    `json:"order_nr" gorm:"not null;default:0;index"`
-	Notes    string `json:"notes" gorm:"type:text"`
+	ID           string `json:"id" gorm:"primaryKey;type:text"`
+	Name         string `json:"name" gorm:"size:255;not null"`
+	Enabled      bool   `json:"enabled" gorm:"not null;default:true;index"`
+	FromHost     string `json:"from_host" gorm:"size:255;not null;index"`
+	FromPath     string `json:"from_path" gorm:"size:512;not null;default:/"`
+	ToURL        string `json:"to_url" gorm:"size:2048;not null"`
+	StatusCode   int    `json:"status_code" gorm:"not null;default:301"` // 301|302|307|308
+	PreservePath bool   `json:"preserve_path" gorm:"not null;default:false"`
+	OrderNr      int    `json:"order_nr" gorm:"not null;default:0;index"`
+	Notes        string `json:"notes" gorm:"type:text"`
 
 	CreatedAt time.Time      `json:"created_at" gorm:"autoCreateTime"`
 	UpdatedAt time.Time      `json:"updated_at" gorm:"autoUpdateTime"`

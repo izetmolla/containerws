@@ -3,21 +3,19 @@ package models
 import (
 	"time"
 
-	"github.com/google/uuid"
+	"uuid"
 
 	"gorm.io/gorm"
 )
 
 // Server specific settings.
 type SoftwarePackage struct {
-	ID           string           `json:"id" gorm:"primaryKey;type:text"`
-
+	ID string `json:"id" gorm:"primaryKey;type:text"`
 
 	PackageURL string `json:"package_url" gorm:"type:text;"`
 	Token      string `json:"token" gorm:"type:text;default:''"`
 	Username   string `json:"username" gorm:"type:text;default:''"`
 	Password   string `json:"password" gorm:"type:text;default:''"`
-
 
 	CreatedAt time.Time      `json:"created_at" gorm:"autoCreateTime"`
 	UpdatedAt time.Time      `json:"updated_at" gorm:"autoUpdateTime"`

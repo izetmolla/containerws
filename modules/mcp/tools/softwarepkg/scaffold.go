@@ -10,14 +10,14 @@ import (
 )
 
 type ScaffoldInput struct {
-	Name          string   `json:"name" jsonschema:"required software package name (slug)"`
-	Details       string   `json:"details,omitempty" jsonschema:"short description"`
-	Category      string   `json:"category,omitempty" jsonschema:"category e.g. Web, Tools, Database"`
-	SubCategory   string   `json:"sub_category,omitempty"`
-	Tags          []string `json:"tags,omitempty"`
-	Icon          string   `json:"icon,omitempty" jsonschema:"icon name e.g. Server, Package"`
-	Image         string   `json:"image,omitempty" jsonschema:"optional logo URL (https or data URI)"`
-	Color         string   `json:"color,omitempty" jsonschema:"hex color e.g. #009639"`
+	Name           string   `json:"name" jsonschema:"required software package name (slug)"`
+	Details        string   `json:"details,omitempty" jsonschema:"short description"`
+	Category       string   `json:"category,omitempty" jsonschema:"category e.g. Web, Tools, Database"`
+	SubCategory    string   `json:"sub_category,omitempty"`
+	Tags           []string `json:"tags,omitempty"`
+	Icon           string   `json:"icon,omitempty" jsonschema:"icon name e.g. Server, Package"`
+	Image          string   `json:"image,omitempty" jsonschema:"optional logo URL (https or data URI)"`
+	Color          string   `json:"color,omitempty" jsonschema:"hex color e.g. #009639"`
 	Order          int      `json:"order,omitempty"`
 	ServiceUnits   []string `json:"service_units,omitempty" jsonschema:"systemd units e.g. nginx.service"`
 	CanControl     *bool    `json:"can_control,omitempty" jsonschema:"true to expose Start/Stop/Restart; omit to infer from service_units"`
@@ -26,15 +26,15 @@ type ScaffoldInput struct {
 	RestartCommand string   `json:"restart_command,omitempty" jsonschema:"shell command to restart the service"`
 	StopCommand    string   `json:"stop_command,omitempty" jsonschema:"shell command to stop the service"`
 	Version        string   `json:"version,omitempty" jsonschema:"package version string (default 1.0.0)"`
-	Distros       []string `json:"distros,omitempty" jsonschema:"distro ids: ubuntu,debian,fedora,alpine,arch,default"`
-	AptPackage    string   `json:"apt_package,omitempty" jsonschema:"Debian/Ubuntu package name if different from name"`
-	DnfPackage    string   `json:"dnf_package,omitempty" jsonschema:"Fedora/RHEL package name if different"`
-	ApkPackage    string   `json:"apk_package,omitempty" jsonschema:"Alpine package name if different"`
-	PacmanPackage string   `json:"pacman_package,omitempty" jsonschema:"Arch package name if different"`
-	CustomScript  string   `json:"custom_script,omitempty" jsonschema:"optional bash run after successful install (post-setup)"`
-	OutputDir     string   `json:"output_dir" jsonschema:"required path to cws-packages repo root"`
-	Overwrite     bool     `json:"overwrite,omitempty" jsonschema:"overwrite existing files"`
-	UpdateIndex   *bool    `json:"update_index,omitempty" jsonschema:"merge into softwares/index.json (default true)"`
+	Distros        []string `json:"distros,omitempty" jsonschema:"distro ids: ubuntu,debian,fedora,alpine,arch,default"`
+	AptPackage     string   `json:"apt_package,omitempty" jsonschema:"Debian/Ubuntu package name if different from name"`
+	DnfPackage     string   `json:"dnf_package,omitempty" jsonschema:"Fedora/RHEL package name if different"`
+	ApkPackage     string   `json:"apk_package,omitempty" jsonschema:"Alpine package name if different"`
+	PacmanPackage  string   `json:"pacman_package,omitempty" jsonschema:"Arch package name if different"`
+	CustomScript   string   `json:"custom_script,omitempty" jsonschema:"optional bash run after successful install (post-setup)"`
+	OutputDir      string   `json:"output_dir" jsonschema:"required path to cws-packages repo root"`
+	Overwrite      bool     `json:"overwrite,omitempty" jsonschema:"overwrite existing files"`
+	UpdateIndex    *bool    `json:"update_index,omitempty" jsonschema:"merge into softwares/index.json (default true)"`
 }
 
 type ScaffoldOutput struct {
@@ -57,14 +57,14 @@ func (c *Controller) ScaffoldTool(_ context.Context, _ *mcp.CallToolRequest, inp
 	}
 
 	res, err := pkglib.Scaffold(pkglib.ScaffoldRequest{
-		Name:          name,
-		Details:       input.Details,
-		Category:      input.Category,
-		SubCategory:   input.SubCategory,
-		Tags:          input.Tags,
-		Icon:          input.Icon,
-		Image:         input.Image,
-		Color:         input.Color,
+		Name:           name,
+		Details:        input.Details,
+		Category:       input.Category,
+		SubCategory:    input.SubCategory,
+		Tags:           input.Tags,
+		Icon:           input.Icon,
+		Image:          input.Image,
+		Color:          input.Color,
 		Order:          input.Order,
 		ServiceUnits:   input.ServiceUnits,
 		CanControl:     input.CanControl,
@@ -73,15 +73,15 @@ func (c *Controller) ScaffoldTool(_ context.Context, _ *mcp.CallToolRequest, inp
 		RestartCommand: input.RestartCommand,
 		StopCommand:    input.StopCommand,
 		Version:        input.Version,
-		Distros:       input.Distros,
-		AptPackage:    input.AptPackage,
-		DnfPackage:    input.DnfPackage,
-		ApkPackage:    input.ApkPackage,
-		PacmanPackage: input.PacmanPackage,
-		CustomScript:  input.CustomScript,
-		OutputDir:     outDir,
-		Overwrite:     input.Overwrite,
-		UpdateIndex:   input.UpdateIndex,
+		Distros:        input.Distros,
+		AptPackage:     input.AptPackage,
+		DnfPackage:     input.DnfPackage,
+		ApkPackage:     input.ApkPackage,
+		PacmanPackage:  input.PacmanPackage,
+		CustomScript:   input.CustomScript,
+		OutputDir:      outDir,
+		Overwrite:      input.Overwrite,
+		UpdateIndex:    input.UpdateIndex,
 	})
 	if err != nil {
 		return nil, nil, err

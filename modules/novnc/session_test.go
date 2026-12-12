@@ -114,4 +114,3 @@ func TestAccessTokenFromReferer(t *testing.T) {
 		t.Fatal("empty referer")
 	}
 }
-

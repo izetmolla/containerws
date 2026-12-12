@@ -172,7 +172,7 @@ func uninstall(initSys, bin string) error {
 }
 
 func verifyDaemonStarted(initSys string) bool {
-	for i := 0; i < 10; i++ {
+	for range 10 {
 		if daemonIsRunning(initSys) {
 			return true
 		}

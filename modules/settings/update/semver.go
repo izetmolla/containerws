@@ -30,11 +30,8 @@ func compareSemver(a, b string) int {
 	}
 	as := strings.Split(a, ".")
 	bs := strings.Split(b, ".")
-	n := len(as)
-	if len(bs) > n {
-		n = len(bs)
-	}
-	for i := 0; i < n; i++ {
+	n := max(len(bs), len(as))
+	for i := range n {
 		var av, bv string
 		if i < len(as) {
 			av = as[i]

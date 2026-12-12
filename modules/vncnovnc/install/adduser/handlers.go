@@ -240,8 +240,7 @@ func (cc *controller) resolveStartTargets(c fiber.Ctx, body *startBody) (usernam
 
 func (cc *controller) respondErr(c fiber.Ctx, err error) error {
 	r := cc.app.Render()
-	var fe *fiber.Error
-	if errors.As(err, &fe) {
+	if fe, ok := errors.AsType[*fiber.Error](err); ok {
 		return r.Api(c, r.WithError(err), r.WithStatus(fe.Code), r.WithErrorCode("ERROR"))
 	}
 	return r.Api(c, r.WithError(err), r.WithStatus(fiber.StatusInternalServerError))

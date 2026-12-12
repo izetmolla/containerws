@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { Link, useNavigate } from "react-router"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { Box, CupSoda, Globe, Hexagon, Loader2, Save, Settings2, ShieldCheck } from "lucide-react"
+import { Box, CupSoda, Globe, Hexagon, Loader2, Save, Settings2, Shield, ShieldCheck } from "lucide-react"
 import { toast } from "sonner"
 
 import ContentLoader from "@/components/content-loader"
@@ -142,11 +142,13 @@ export default function GeneralSettingsPage() {
   const k8sEnabled = Boolean(settingsData?.kubernetes_enabled)
   const proxyEnabled = Boolean(settingsData?.proxymanager_enabled)
   const brewEnabled = Boolean(settingsData?.brew_enabled)
+  const ztEnabled = Boolean(settingsData?.cfzerotrust_enabled)
   const localhostAutoLogin = Boolean(settingsData?.localhost_auto_login)
   const docker = settingsData?.docker
   const kubernetes = settingsData?.kubernetes
   const proxymanager = settingsData?.proxymanager
   const brew = settingsData?.brew
+  const zt = settingsData?.cfzerotrust
 
   return (
     <ContentLoader
@@ -220,9 +222,9 @@ export default function GeneralSettingsPage() {
           <div>
             <h2 className="text-sm font-medium">Modules</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Enable Docker, Kubernetes, Proxy Manager, and Brew Package in the
-              sidebar. Turning a module off hides its menu without uninstalling
-              anything.
+              Enable Docker, Kubernetes, Proxy Manager, Brew Package, and Zero
+              Trust in the sidebar. Turning a module off hides its menu without
+              uninstalling anything.
             </p>
           </div>
           <Separator />
@@ -432,6 +434,53 @@ export default function GeneralSettingsPage() {
                     <Link to="/brew">
                       <CupSoda className="size-3.5" />
                       Open Brew Manager
+                    </Link>
+                  </Button>
+                </div>
+              ) : null}
+            </div>
+
+            <div className="rounded-xl border bg-card p-4 shadow-xs">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="flex min-w-0 items-start gap-3">
+                  <div className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted">
+                    <Shield className="size-4 text-muted-foreground" />
+                  </div>
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="text-sm font-medium">Zero Trust</h3>
+                      {zt?.installing ? (
+                        <Badge variant="secondary">Installing…</Badge>
+                      ) : zt?.connected ? (
+                        <Badge variant="default">Connected</Badge>
+                      ) : zt?.installed ? (
+                        <Badge variant="secondary">Installed</Badge>
+                      ) : (
+                        <Badge variant="outline">Not installed</Badge>
+                      )}
+                    </div>
+                    <p className="text-sm text-muted-foreground">
+                      Install the Cloudflare One Client, sign in with
+                      Cloudflare, and reach private subnets allowed by Zero
+                      Trust. When enabled, Zero Trust appears in the sidebar.
+                    </p>
+                  </div>
+                </div>
+                <Switch
+                  checked={ztEnabled}
+                  disabled={moduleMutation.isPending}
+                  onCheckedChange={(checked) =>
+                    moduleMutation.mutate({ cfzerotrust_enabled: checked })
+                  }
+                  aria-label="Enable Zero Trust module"
+                />
+              </div>
+              {ztEnabled ? (
+                <div className="mt-4 flex flex-wrap items-center gap-2 border-t pt-4">
+                  <Button type="button" size="sm" variant="outline" asChild>
+                    <Link to="/cfzerotrust">
+                      <Shield className="size-3.5" />
+                      Open Zero Trust
                     </Link>
                   </Button>
                 </div>

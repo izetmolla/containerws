@@ -231,7 +231,7 @@ func linuxHome(username string) string {
 	}
 	prefix := username + ":"
 	for line := range strings.SplitSeq(string(data), "\n") {
-		if !strings.HasPrefix(line, prefix) {
+		if _, ok := strings.CutPrefix(line, prefix); !ok {
 			continue
 		}
 		parts := strings.Split(line, ":")

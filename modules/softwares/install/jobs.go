@@ -351,8 +351,8 @@ func dismissJob(id string) bool {
 	if id == "" {
 		return false
 	}
-	if strings.HasPrefix(id, "job-") {
-		id = strings.TrimPrefix(id, "job-")
+	if after, ok := strings.CutPrefix(id, "job-"); ok {
+		id = after
 	}
 	jobs.mu.Lock()
 	j, ok := jobs.byID[id]

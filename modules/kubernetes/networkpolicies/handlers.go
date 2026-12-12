@@ -315,8 +315,8 @@ func (cc *controller) CreateAPI(c fiber.Ctx) error {
 	ctx, cancel := context.WithTimeout(c.Context(), 20*time.Second)
 	defer cancel()
 	created, err := cli.NetworkingV1().NetworkPolicies(ns).Create(ctx, &networkingv1.NetworkPolicy{
-		ObjectMeta: metav1.ObjectMeta{Name: name, Namespace: ns},
-		Spec:       spec,
+		Name: name, Namespace: ns,
+		Spec: spec,
 	}, metav1.CreateOptions{})
 	if err != nil {
 		return cc.respondErr(c, err)

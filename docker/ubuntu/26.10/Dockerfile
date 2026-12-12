@@ -43,7 +43,7 @@ RUN pnpm build
 # ---------------------------------------------------------------------------
 # Stage 2: Go cross-compile on BUILDPLATFORM → TARGETARCH binary (no UPX/strip)
 # ---------------------------------------------------------------------------
-FROM --platform=$BUILDPLATFORM golang:1.26-bookworm AS gobuild
+FROM --platform=$BUILDPLATFORM golang:1.27-bookworm AS gobuild
 
 ARG TARGETOS=linux
 ARG TARGETARCH

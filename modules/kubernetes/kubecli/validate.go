@@ -10,11 +10,11 @@ import (
 
 // ManifestRef is a durable identity used to look up live cluster objects.
 type ManifestRef struct {
-	APIVersion string `json:"apiVersion"`
-	Kind       string `json:"kind"`
-	Name       string `json:"name"`
-	Namespace  string `json:"namespace,omitempty"`
-	ClusterScoped bool `json:"cluster_scoped,omitempty"`
+	APIVersion    string `json:"apiVersion"`
+	Kind          string `json:"kind"`
+	Name          string `json:"name"`
+	Namespace     string `json:"namespace,omitempty"`
+	ClusterScoped bool   `json:"cluster_scoped,omitempty"`
 }
 
 // ManifestAnalysis summarizes a multi-doc YAML stream.

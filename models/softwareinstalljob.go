@@ -4,7 +4,8 @@ import (
 	"errors"
 	"time"
 
-	"github.com/google/uuid"
+	"uuid"
+
 	"gorm.io/gorm"
 )
 
@@ -16,15 +17,15 @@ type SoftwareInstallJob struct {
 	SoftwareID string    `json:"software_id" gorm:"size:255;index;not null"`
 	Software   *Software `json:"software,omitempty" gorm:"foreignKey:SoftwareID;constraint:OnUpdate:CASCADE,OnDelete:CASCADE;"`
 
-	VersionID string           `json:"version_id" gorm:"size:255;index"`
-	Version   *SoftwareVersion `json:"version,omitempty" gorm:"foreignKey:VersionID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;"`
-	VersionLabel string `json:"version_label" gorm:"size:64"`
+	VersionID    string           `json:"version_id" gorm:"size:255;index"`
+	Version      *SoftwareVersion `json:"version,omitempty" gorm:"foreignKey:VersionID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;"`
+	VersionLabel string           `json:"version_label" gorm:"size:64"`
 
 	Status  string `json:"status" gorm:"size:32;index;not null"` // running | success | error | cancelled
 	Message string `json:"message" gorm:"type:text"`
 	// FailureReason is a longer human-readable summary for failed jobs.
 	FailureReason string `json:"failure_reason" gorm:"type:text"`
-	ExitCode      *int  `json:"exit_code,omitempty"`
+	ExitCode      *int   `json:"exit_code,omitempty"`
 
 	// LogJSON is a JSON array of {stream,text,at} lines.
 	LogJSON string `json:"log_json" gorm:"type:text"`

@@ -6,6 +6,7 @@ import (
 	"github.com/izetmolla/containerws/frontend"
 	"github.com/izetmolla/containerws/modules/authorization"
 	"github.com/izetmolla/containerws/modules/brew"
+	"github.com/izetmolla/containerws/modules/cfzerotrust"
 	"github.com/izetmolla/containerws/modules/cloudshell"
 	"github.com/izetmolla/containerws/modules/codeserver"
 	"github.com/izetmolla/containerws/modules/dashboard"
@@ -63,6 +64,7 @@ func SetupRoutes(app *fiber.App, appClients *config.AppClients) {
 
 	softwares.SetupRoutesAPI(api, appClients)
 	brew.SetupRoutesAPI(api, appClients)
+	cfzerotrust.SetupRoutesAPI(api, appClients)
 	// Ensure existing Homebrew installs are on PATH for shells / MCP bash.
 	brew.EnsureBrewShellPath()
 

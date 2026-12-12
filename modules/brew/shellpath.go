@@ -46,7 +46,7 @@ func prependProcessPATH(dirs ...string) {
 		seen[d] = struct{}{}
 		parts = append(parts, d)
 	}
-	for _, p := range strings.Split(cur, string(os.PathListSeparator)) {
+	for p := range strings.SplitSeq(cur, string(os.PathListSeparator)) {
 		p = strings.TrimSpace(p)
 		if p == "" {
 			continue

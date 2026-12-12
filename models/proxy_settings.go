@@ -44,25 +44,25 @@ type ProxySettings struct {
 	TraefikContainerName string `json:"traefik_container_name" gorm:"size:128;default:cws-proxy-traefik"`
 
 	// Docker networking (when runtime=docker). Avoids relying only on host port publishing.
-	DockerNetworkMode  string `json:"docker_network_mode" gorm:"size:16;not null;default:published"` // published|host|macvlan
-	DockerPublishIP    string `json:"docker_publish_ip" gorm:"size:64"`                              // host IP for published ports (empty = 0.0.0.0)
-	DockerNetworkName  string `json:"docker_network_name" gorm:"size:128"`                           // macvlan/custom network name
-	DockerIPv4Address  string `json:"docker_ipv4_address" gorm:"size:64"`                            // optional static IP on that network
+	DockerNetworkMode string `json:"docker_network_mode" gorm:"size:16;not null;default:published"` // published|host|macvlan
+	DockerPublishIP   string `json:"docker_publish_ip" gorm:"size:64"`                              // host IP for published ports (empty = 0.0.0.0)
+	DockerNetworkName string `json:"docker_network_name" gorm:"size:128"`                           // macvlan/custom network name
+	DockerIPv4Address string `json:"docker_ipv4_address" gorm:"size:64"`                            // optional static IP on that network
 
 	// Host runtime paths / units.
-	NginxBinaryPath   string `json:"nginx_binary_path" gorm:"size:512"`
-	NginxConfigPath   string `json:"nginx_config_path" gorm:"size:512"`
-	NginxSystemdUnit  string `json:"nginx_systemd_unit" gorm:"size:128;default:nginx"`
-	TraefikBinaryPath string `json:"traefik_binary_path" gorm:"size:512"`
-	TraefikConfigPath string `json:"traefik_config_path" gorm:"size:512"`
+	NginxBinaryPath    string `json:"nginx_binary_path" gorm:"size:512"`
+	NginxConfigPath    string `json:"nginx_config_path" gorm:"size:512"`
+	NginxSystemdUnit   string `json:"nginx_systemd_unit" gorm:"size:128;default:nginx"`
+	TraefikBinaryPath  string `json:"traefik_binary_path" gorm:"size:512"`
+	TraefikConfigPath  string `json:"traefik_config_path" gorm:"size:512"`
 	TraefikSystemdUnit string `json:"traefik_systemd_unit" gorm:"size:128;default:traefik"`
 
 	ConfigDir string `json:"config_dir" gorm:"size:512;not null"`
 
-	Dirty            bool       `json:"dirty" gorm:"not null;default:true"`
-	LastAppliedAt    *time.Time `json:"last_applied_at"`
-	LastApplyError   string     `json:"last_apply_error" gorm:"type:text"`
-	LastApplyEngine  string     `json:"last_apply_engine" gorm:"size:16"`
+	Dirty           bool       `json:"dirty" gorm:"not null;default:true"`
+	LastAppliedAt   *time.Time `json:"last_applied_at"`
+	LastApplyError  string     `json:"last_apply_error" gorm:"type:text"`
+	LastApplyEngine string     `json:"last_apply_engine" gorm:"size:16"`
 
 	CreatedAt time.Time      `json:"created_at" gorm:"autoCreateTime"`
 	UpdatedAt time.Time      `json:"updated_at" gorm:"autoUpdateTime"`

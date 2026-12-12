@@ -27,8 +27,8 @@ var (
 
 // SockPath returns the Docker unix socket path (DOCKER_HOST unix://… or default).
 func SockPath() string {
-	if v := strings.TrimSpace(os.Getenv("DOCKER_HOST")); strings.HasPrefix(v, "unix://") {
-		return strings.TrimPrefix(v, "unix://")
+	if rest, ok := strings.CutPrefix(strings.TrimSpace(os.Getenv("DOCKER_HOST")), "unix://"); ok {
+		return rest
 	}
 	return "/var/run/docker.sock"
 }

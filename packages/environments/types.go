@@ -12,6 +12,7 @@ import (
 const revisionKey = "environments:revision"
 const maxWatcherRows = 1000
 const defaultWatcherInterval = 5 * time.Second
+
 // When Redis is unavailable the watcher polls the DB for MAX(id). Use a longer
 // interval so remote-DB RTT does not flood logs every few seconds.
 const defaultDBFallbackWatcherInterval = 30 * time.Second

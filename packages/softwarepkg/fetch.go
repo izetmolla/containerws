@@ -115,12 +115,12 @@ type InstallSpec struct {
 
 // FetchResult is the successful install.json resolution.
 type FetchResult struct {
-	Meta        PackageMeta
-	Install     InstallSpec
-	InstallURL  string
-	MetaURL     string
-	TriedPaths  []string
-	Slug        string // registry folder softwares/{slug}/ that resolved
+	Meta       PackageMeta
+	Install    InstallSpec
+	InstallURL string
+	MetaURL    string
+	TriedPaths []string
+	Slug       string // registry folder softwares/{slug}/ that resolved
 }
 
 // Client performs registry HTTP fetches.

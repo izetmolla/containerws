@@ -9,7 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/google/uuid"
+	"uuid"
+
 	"github.com/izetmolla/containerws/models"
 	"github.com/spf13/viper"
 	"gorm.io/gorm"

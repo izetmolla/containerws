@@ -4,7 +4,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/google/uuid"
+	"uuid"
+
 	"github.com/izetmolla/goauth"
 
 	"gorm.io/gorm"

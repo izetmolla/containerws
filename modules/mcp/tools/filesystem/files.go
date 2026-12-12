@@ -81,10 +81,10 @@ func (c *Controller) ReadFileTool(ctx context.Context, _ *mcp.CallToolRequest, i
 }
 
 type WriteFileInput struct {
-	Path     string `json:"path" jsonschema:"required file path to write"`
-	Content  string `json:"content" jsonschema:"file contents to write"`
-	Append   bool   `json:"append,omitempty" jsonschema:"when true, append instead of overwrite"`
-	Mode     string `json:"mode,omitempty" jsonschema:"optional octal file mode like 0644 (default 0644)"`
+	Path    string `json:"path" jsonschema:"required file path to write"`
+	Content string `json:"content" jsonschema:"file contents to write"`
+	Append  bool   `json:"append,omitempty" jsonschema:"when true, append instead of overwrite"`
+	Mode    string `json:"mode,omitempty" jsonschema:"optional octal file mode like 0644 (default 0644)"`
 }
 
 type WriteFileOutput struct {
@@ -150,8 +150,8 @@ type EditFileInput struct {
 }
 
 type EditFileOutput struct {
-	Path       string `json:"path"`
-	Replacements int  `json:"replacements"`
+	Path         string `json:"path"`
+	Replacements int    `json:"replacements"`
 }
 
 func (c *Controller) EditFileTool(ctx context.Context, _ *mcp.CallToolRequest, input EditFileInput) (*mcp.CallToolResult, any, error) {

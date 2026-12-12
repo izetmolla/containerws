@@ -3,6 +3,7 @@ package kubecli
 import (
 	"context"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
@@ -65,9 +66,6 @@ func SplitYAMLDocuments(content string) []string {
 				first := strings.TrimSpace(doc[:nl])
 				if first == "" || strings.HasPrefix(first, "#") || first == "..." {
 					doc = doc[nl+1:]
-				} else if !strings.Contains(first, ":") && !strings.HasPrefix(first, "-") {
-					// separator had trailing junk like "--- foo"; keep body after first line if junk-only
-					doc = doc
 				}
 			}
 		}
@@ -77,7 +75,7 @@ func SplitYAMLDocuments(content string) []string {
 		}
 		// Skip pure comments
 		onlyComments := true
-		for _, line := range strings.Split(doc, "\n") {
+		for line := range strings.SplitSeq(doc, "\n") {
 			t := strings.TrimSpace(line)
 			if t == "" || strings.HasPrefix(t, "#") {
 				continue
@@ -249,9 +247,9 @@ func DeleteManifests(app *config.AppClients, content string, defaultNamespace st
 		return nil, fmt.Errorf("yaml content is empty")
 	}
 	refs := make([]ManifestRef, 0, len(docs))
-	for i := len(docs) - 1; i >= 0; i-- {
+	for _, doc := range slices.Backward(docs) {
 		var obj unstructured.Unstructured
-		if err := yaml.Unmarshal([]byte(docs[i]), &obj.Object); err != nil || obj.Object == nil {
+		if err := yaml.Unmarshal([]byte(doc), &obj.Object); err != nil || obj.Object == nil {
 			continue
 		}
 		if obj.GetAPIVersion() == "" || obj.GetKind() == "" || strings.TrimSpace(obj.GetName()) == "" {

@@ -60,4 +60,3 @@ func TestIsHTTP101(t *testing.T) {
 		t.Fatal("expected false")
 	}
 }
-

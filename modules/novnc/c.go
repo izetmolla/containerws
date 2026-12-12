@@ -166,8 +166,7 @@ func sessionIDFromReferer(referer string) string {
 }
 
 func (cc *Controller) handleSessionError(ctx fiber.Ctx, err error) error {
-	var gate *sessionGateError
-	if errors.As(err, &gate) {
+	if gate, ok := errors.AsType[*sessionGateError](err); ok {
 		if ctx.IsWebSocket() {
 			status := fiber.StatusServiceUnavailable
 			switch {

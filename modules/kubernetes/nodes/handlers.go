@@ -62,29 +62,29 @@ type taintRow struct {
 }
 
 type nodeRow struct {
-	Name             string         `json:"name"`
-	Status           string         `json:"status"`
-	Roles            string         `json:"roles"`
-	Version          string         `json:"version"`
-	OSImage          string         `json:"os_image"`
-	Kernel           string         `json:"kernel"`
-	Architecture     string         `json:"architecture,omitempty"`
-	ContainerRuntime string         `json:"container_runtime"`
-	CPU              string         `json:"cpu"`
-	CPUAllocatable   string         `json:"cpu_allocatable,omitempty"`
-	Memory           string         `json:"memory"`
-	MemoryAllocatable string        `json:"memory_allocatable,omitempty"`
-	PodsCapacity     string         `json:"pods_capacity,omitempty"`
-	PodCount         int            `json:"pod_count"`
-	Unschedulable    bool           `json:"unschedulable"`
-	InternalIP       string         `json:"internal_ip,omitempty"`
-	ExternalIP       string         `json:"external_ip,omitempty"`
-	Hostname         string         `json:"hostname,omitempty"`
-	CreatedAt        string         `json:"created_at"`
-	Conditions       []conditionRow `json:"conditions,omitempty"`
-	Addresses        []addressRow   `json:"addresses,omitempty"`
-	Taints           []taintRow     `json:"taints,omitempty"`
-	Labels           map[string]string `json:"labels,omitempty"`
+	Name              string            `json:"name"`
+	Status            string            `json:"status"`
+	Roles             string            `json:"roles"`
+	Version           string            `json:"version"`
+	OSImage           string            `json:"os_image"`
+	Kernel            string            `json:"kernel"`
+	Architecture      string            `json:"architecture,omitempty"`
+	ContainerRuntime  string            `json:"container_runtime"`
+	CPU               string            `json:"cpu"`
+	CPUAllocatable    string            `json:"cpu_allocatable,omitempty"`
+	Memory            string            `json:"memory"`
+	MemoryAllocatable string            `json:"memory_allocatable,omitempty"`
+	PodsCapacity      string            `json:"pods_capacity,omitempty"`
+	PodCount          int               `json:"pod_count"`
+	Unschedulable     bool              `json:"unschedulable"`
+	InternalIP        string            `json:"internal_ip,omitempty"`
+	ExternalIP        string            `json:"external_ip,omitempty"`
+	Hostname          string            `json:"hostname,omitempty"`
+	CreatedAt         string            `json:"created_at"`
+	Conditions        []conditionRow    `json:"conditions,omitempty"`
+	Addresses         []addressRow      `json:"addresses,omitempty"`
+	Taints            []taintRow        `json:"taints,omitempty"`
+	Labels            map[string]string `json:"labels,omitempty"`
 }
 
 type podOnNode struct {

@@ -341,8 +341,8 @@ func (cc *controller) TestAPI(c fiber.Ctx) error {
 	defer cancel()
 	err := dockerclient.PingEnv(ctx, &env)
 	out := fiber.Map{
-		"ok":       err == nil,
-		"host_url": env.HostURL,
+		"ok":        err == nil,
+		"host_url":  env.HostURL,
 		"conn_type": env.ConnType,
 	}
 	if err != nil {

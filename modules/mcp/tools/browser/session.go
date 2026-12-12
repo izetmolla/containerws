@@ -28,14 +28,14 @@ var candidateBins = []string{
 type Controller struct {
 	app *config.AppClients
 
-	mu       sync.Mutex
-	allocCtx context.Context
+	mu          sync.Mutex
+	allocCtx    context.Context
 	allocCancel context.CancelFunc
-	tabCtx   context.Context
-	tabCancel context.CancelFunc
-	binary   string
-	headless bool
-	userData string
+	tabCtx      context.Context
+	tabCancel   context.CancelFunc
+	binary      string
+	headless    bool
+	userData    string
 }
 
 func NewController(app *config.AppClients) *Controller {
@@ -177,11 +177,11 @@ func (c *Controller) sessionInfo() map[string]any {
 	defer c.mu.Unlock()
 	open := c.tabCtx != nil
 	info := map[string]any{
-		"open":     open,
-		"headless": c.headless,
-		"binary":   c.binary,
+		"open":      open,
+		"headless":  c.headless,
+		"binary":    c.binary,
 		"user_data": c.userData,
-		"display":  os.Getenv("DISPLAY"),
+		"display":   os.Getenv("DISPLAY"),
 	}
 	return info
 }

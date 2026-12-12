@@ -279,11 +279,11 @@ func dockerdProcessRunning() bool {
 		}
 		// /proc/pid/stat: pid (comm) state ...
 		s := string(statRaw)
-		idx := strings.LastIndex(s, ") ")
-		if idx < 0 || idx+2 >= len(s) {
+		_, rest, ok := strings.CutLast(s, ") ")
+		if !ok || rest == "" {
 			continue
 		}
-		state := s[idx+2]
+		state := rest[0]
 		if state == 'Z' {
 			continue
 		}

@@ -3,7 +3,8 @@ package models
 import (
 	"time"
 
-	"github.com/google/uuid"
+	"uuid"
+
 	"gorm.io/gorm"
 )
 
@@ -39,8 +40,8 @@ type Container struct {
 	Hostname string `json:"hostname" gorm:"size:255;index"`
 
 	// OS / distro
-	OS            string `json:"os" gorm:"size:64"`             // linux, windows, darwin
-	OSVersion     string `json:"os_version" gorm:"size:128"`    // kernel release
+	OS            string `json:"os" gorm:"size:64"`          // linux, windows, darwin
+	OSVersion     string `json:"os_version" gorm:"size:128"` // kernel release
 	Kernel        string `json:"kernel" gorm:"size:128"`
 	Platform      string `json:"platform" gorm:"size:64"`       // GOOS/GOARCH summary
 	Distro        string `json:"distro" gorm:"size:128"`        // Ubuntu, Debian, Fedora
@@ -48,33 +49,33 @@ type Container struct {
 	DistroVersion string `json:"distro_version" gorm:"size:64"` // 26.04, 13, 44
 
 	// CPU / arch
-	Arch         string `json:"arch" gorm:"size:32"` // amd64, arm64
-	Processor    string `json:"processor" gorm:"size:255"`
-	CPUModel     string `json:"cpu_model" gorm:"size:512"`
-	CPUCores     int    `json:"cpu_cores" gorm:"default:0"`
-	MemoryTotal  int64  `json:"memory_total" gorm:"default:0"` // bytes
-	MemoryHuman  string `json:"memory_human" gorm:"size:32"`
+	Arch        string `json:"arch" gorm:"size:32"` // amd64, arm64
+	Processor   string `json:"processor" gorm:"size:255"`
+	CPUModel    string `json:"cpu_model" gorm:"size:512"`
+	CPUCores    int    `json:"cpu_cores" gorm:"default:0"`
+	MemoryTotal int64  `json:"memory_total" gorm:"default:0"` // bytes
+	MemoryHuman string `json:"memory_human" gorm:"size:32"`
 
 	// Network
-	IPs           JSONBStringArray `json:"ips" gorm:"type:text;default:'[]'"`
-	MACAddresses  JSONBStringArray `json:"mac_addresses" gorm:"type:text;default:'[]'"`
-	PrimaryIP     string           `json:"primary_ip" gorm:"size:64"`
-	DefaultIface  string           `json:"default_iface" gorm:"size:64"`
+	IPs          JSONBStringArray `json:"ips" gorm:"type:text;default:'[]'"`
+	MACAddresses JSONBStringArray `json:"mac_addresses" gorm:"type:text;default:'[]'"`
+	PrimaryIP    string           `json:"primary_ip" gorm:"size:64"`
+	DefaultIface string           `json:"default_iface" gorm:"size:64"`
 
 	// Virtualization / runtime
-	Type              ContainerType `json:"type" gorm:"size:32;default:'unknown';index"`
-	Virtualization    string        `json:"virtualization" gorm:"size:64"`     // docker, wsl, kvm, qemu, vmware, none
-	Hypervisor        string        `json:"hypervisor" gorm:"size:128"`
-	ContainerRuntime  string        `json:"container_runtime" gorm:"size:64"`  // docker, podman, containerd, ""
-	CloudProvider     string        `json:"cloud_provider" gorm:"size:64"`     // aws, gcp, azure, ""
-	IsContainerized   bool          `json:"is_containerized" gorm:"default:false"`
-	IsVirtualMachine  bool          `json:"is_virtual_machine" gorm:"default:false"`
+	Type             ContainerType `json:"type" gorm:"size:32;default:'unknown';index"`
+	Virtualization   string        `json:"virtualization" gorm:"size:64"` // docker, wsl, kvm, qemu, vmware, none
+	Hypervisor       string        `json:"hypervisor" gorm:"size:128"`
+	ContainerRuntime string        `json:"container_runtime" gorm:"size:64"` // docker, podman, containerd, ""
+	CloudProvider    string        `json:"cloud_provider" gorm:"size:64"`    // aws, gcp, azure, ""
+	IsContainerized  bool          `json:"is_containerized" gorm:"default:false"`
+	IsVirtualMachine bool          `json:"is_virtual_machine" gorm:"default:false"`
 
 	// Product / board (DMI)
-	ProductName   string `json:"product_name" gorm:"size:255"`
-	ProductUUID   string `json:"product_uuid" gorm:"size:128"`
-	SysVendor     string `json:"sys_vendor" gorm:"size:255"`
-	BoardName     string `json:"board_name" gorm:"size:255"`
+	ProductName string `json:"product_name" gorm:"size:255"`
+	ProductUUID string `json:"product_uuid" gorm:"size:128"`
+	SysVendor   string `json:"sys_vendor" gorm:"size:255"`
+	BoardName   string `json:"board_name" gorm:"size:255"`
 
 	// App build running on this host
 	AppVersion string `json:"app_version" gorm:"size:64"`

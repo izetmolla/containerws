@@ -6,6 +6,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"syscall"
 	"time"
@@ -84,13 +85,7 @@ func restartArgv(exePath string) []string {
 		return []string{exePath, "--start"}
 	}
 	args[0] = exePath
-	hasStart := false
-	for _, a := range args[1:] {
-		if a == "--start" {
-			hasStart = true
-			break
-		}
-	}
+	hasStart := slices.Contains(args[1:], "--start")
 	if !hasStart {
 		args = append(args, "--start")
 	}

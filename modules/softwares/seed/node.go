@@ -120,9 +120,9 @@ func nodeCatalogItem() catalogItem {
 		},
 		Versions: []VersionMeta{
 			{
-				Version:       "nvm-v0.40.5-lts",
-				IsLatest:      true,
-				InstallScript: strings.TrimSpace(nodeInstallScript) + "\n",
+				Version:         "nvm-v0.40.5-lts",
+				IsLatest:        true,
+				InstallScript:   strings.TrimSpace(nodeInstallScript) + "\n",
 				UninstallScript: strings.TrimSpace(nodeUninstallScript) + "\n",
 			},
 		},

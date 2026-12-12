@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 )
@@ -254,8 +255,8 @@ func loadInstallScript(root, name string, host HostFacts) (relPath, script strin
 func guessPkgFromScript(script, fallback string) string {
 	// Prefer last apt-get/dnf/apk/pacman package token as a weak heuristic.
 	lines := strings.Split(script, "\n")
-	for i := len(lines) - 1; i >= 0; i-- {
-		line := strings.TrimSpace(lines[i])
+	for _, line := range slices.Backward(lines) {
+		line := strings.TrimSpace(line)
 		if line == "" || strings.HasPrefix(line, "#") {
 			continue
 		}

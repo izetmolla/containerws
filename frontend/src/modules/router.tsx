@@ -15,6 +15,7 @@ import filemanagerRoutes from "./filemanager/routes"
 import kubernetesRoutes from "./kubernetes/routes"
 import proxymanagerRoutes from "./proxymanager/routes"
 import brewRoutes from "./brew/routes"
+import cfZeroTrustRoutes from "./cfzerotrust/routes"
 
 const router = createBrowserRouter([
   {
@@ -31,6 +32,7 @@ const router = createBrowserRouter([
       },
       { path: "/softwares", children: softwaresRoutes },
       { path: "/brew", children: brewRoutes },
+      { path: "/cfzerotrust", children: cfZeroTrustRoutes },
       { path: "/docker", children: dockerRoutes },
       { path: "/kubernetes", children: kubernetesRoutes },
       { path: "/proxymanager", children: proxymanagerRoutes },

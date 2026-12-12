@@ -10,6 +10,7 @@ import (
 	"github.com/izetmolla/containerws/config"
 	"github.com/izetmolla/containerws/models"
 	"github.com/izetmolla/containerws/modules/brew"
+	"github.com/izetmolla/containerws/modules/cfzerotrust"
 	"github.com/izetmolla/containerws/packages/dockerclient"
 	"gorm.io/gorm"
 )
@@ -35,11 +36,12 @@ type generalSettingsBody struct {
 }
 
 type moduleSettingsBody struct {
-	DockerEnabled         *bool `json:"docker_enabled"`
-	KubernetesEnabled     *bool `json:"kubernetes_enabled"`
-	ProxymanagerEnabled   *bool `json:"proxymanager_enabled"`
-	BrewEnabled           *bool `json:"brew_enabled"`
-	LocalhostAutoLogin    *bool `json:"localhost_auto_login"`
+	DockerEnabled       *bool `json:"docker_enabled"`
+	KubernetesEnabled   *bool `json:"kubernetes_enabled"`
+	ProxymanagerEnabled *bool `json:"proxymanager_enabled"`
+	BrewEnabled         *bool `json:"brew_enabled"`
+	CfZeroTrustEnabled  *bool `json:"cfzerotrust_enabled"`
+	LocalhostAutoLogin  *bool `json:"localhost_auto_login"`
 }
 
 func (cc *controller) GetGeneralSettingsAPI(c fiber.Ctx) error {
@@ -116,6 +118,11 @@ func (cc *controller) UpdateModuleSettingsAPI(c fiber.Ctx) error {
 			brew.MaybeStart(nil)
 		}
 	}
+	if body.CfZeroTrustEnabled != nil {
+		if err := models.SetOptionBool(db, models.OptionCfZeroTrustModuleEnabled, *body.CfZeroTrustEnabled); err != nil {
+			return r.Api(c, r.WithError(err), r.WithStatus(fiber.StatusInternalServerError))
+		}
+	}
 	if body.LocalhostAutoLogin != nil {
 		if err := models.SetOptionBool(db, models.OptionLocalhostAutoLogin, *body.LocalhostAutoLogin); err != nil {
 			return r.Api(c, r.WithError(err), r.WithStatus(fiber.StatusInternalServerError))
@@ -134,17 +141,29 @@ func (cc *controller) UpdateModuleSettingsAPI(c fiber.Ctx) error {
 
 func (cc *controller) settingsPayload(db *gorm.DB, name, desc string) fiber.Map {
 	return fiber.Map{
-		"workspace_name":         name,
-		"workspace_description":  desc,
-		"docker_enabled":         models.ModuleEnabled(db, models.OptionDockerModuleEnabled),
-		"kubernetes_enabled":     models.ModuleEnabled(db, models.OptionKubernetesModuleEnabled),
-		"proxymanager_enabled":   models.ModuleEnabled(db, models.OptionProxymanagerModuleEnabled),
-		"brew_enabled":           models.BrewModuleEnabled(db),
-		"localhost_auto_login":   models.LocalhostAutoLoginEnabled(db),
-		"docker":                 cc.dockerModuleStatus(db),
-		"kubernetes":             cc.kubernetesModuleStatus(db),
-		"proxymanager":           cc.proxymanagerModuleStatus(db),
-		"brew":                   cc.brewModuleStatus(),
+		"workspace_name":        name,
+		"workspace_description": desc,
+		"docker_enabled":        models.ModuleEnabled(db, models.OptionDockerModuleEnabled),
+		"kubernetes_enabled":    models.ModuleEnabled(db, models.OptionKubernetesModuleEnabled),
+		"proxymanager_enabled":  models.ModuleEnabled(db, models.OptionProxymanagerModuleEnabled),
+		"brew_enabled":          models.BrewModuleEnabled(db),
+		"cfzerotrust_enabled":   models.ModuleEnabled(db, models.OptionCfZeroTrustModuleEnabled),
+		"localhost_auto_login":  models.LocalhostAutoLoginEnabled(db),
+		"docker":                cc.dockerModuleStatus(db),
+		"kubernetes":            cc.kubernetesModuleStatus(db),
+		"proxymanager":          cc.proxymanagerModuleStatus(db),
+		"brew":                  cc.brewModuleStatus(),
+		"cfzerotrust":           cc.cfZeroTrustModuleStatus(db),
+	}
+}
+
+func (cc *controller) cfZeroTrustModuleStatus(db *gorm.DB) fiber.Map {
+	st := cfzerotrust.CollectStatus(db)
+	return fiber.Map{
+		"installed":  st.Installed,
+		"registered": st.Registered,
+		"connected":  st.Connected,
+		"installing": st.Install["running"],
 	}
 }
 

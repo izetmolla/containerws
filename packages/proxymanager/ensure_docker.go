@@ -204,7 +204,7 @@ func liveDockerd() bool {
 	if err != nil {
 		return false
 	}
-	for _, line := range strings.Split(string(out), "\n") {
+	for line := range strings.SplitSeq(string(out), "\n") {
 		fields := strings.Fields(line)
 		if len(fields) < 2 {
 			continue
@@ -263,10 +263,9 @@ func pidAlive(pid string) bool {
 	}
 	// Format: pid (comm) state ... — comm may contain spaces/parens.
 	s := string(b)
-	i := strings.LastIndex(s, ") ")
-	if i < 0 || i+2 >= len(s) {
+	_, rest, ok := strings.CutLast(s, ") ")
+	if !ok || rest == "" {
 		return false
 	}
-	state := s[i+2]
-	return state != 'Z'
+	return rest[0] != 'Z'
 }

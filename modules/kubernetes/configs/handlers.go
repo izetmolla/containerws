@@ -152,8 +152,8 @@ func (cc *controller) CreateConfigMapAPI(c fiber.Ctx) error {
 	ctx, cancel := context.WithTimeout(c.Context(), 20*time.Second)
 	defer cancel()
 	cm, err := cli.CoreV1().ConfigMaps(ns).Create(ctx, &corev1.ConfigMap{
-		ObjectMeta: metav1.ObjectMeta{Name: name},
-		Data:       body.Data,
+		Name: name,
+		Data: body.Data,
 	}, metav1.CreateOptions{})
 	if err != nil {
 		return cc.respondErr(c, err)
@@ -422,9 +422,9 @@ func (cc *controller) CreateSecretAPI(c fiber.Ctx) error {
 	ctx, cancel := context.WithTimeout(c.Context(), 20*time.Second)
 	defer cancel()
 	s, err := cli.CoreV1().Secrets(ns).Create(ctx, &corev1.Secret{
-		ObjectMeta: metav1.ObjectMeta{Name: name},
-		Type:       secType,
-		Data:       raw,
+		Name: name,
+		Type: secType,
+		Data: raw,
 	}, metav1.CreateOptions{})
 	if err != nil {
 		return cc.respondErr(c, err)

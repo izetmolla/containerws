@@ -13,8 +13,9 @@ import (
 	"sync"
 	"time"
 
+	"uuid"
+
 	"github.com/gofiber/fiber/v3"
-	"github.com/google/uuid"
 	swinstall "github.com/izetmolla/containerws/modules/softwares/install"
 	"github.com/izetmolla/containerws/packages/softwaresync"
 )

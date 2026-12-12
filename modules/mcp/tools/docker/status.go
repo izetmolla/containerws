@@ -17,21 +17,21 @@ type EngineStatusInput struct {
 }
 
 type EngineStatusOutput struct {
-	Reachable      bool           `json:"reachable"`
-	Environment    map[string]any `json:"environment"`
-	APIVersion     string         `json:"api_version,omitempty"`
-	ServerVersion  string         `json:"server_version,omitempty"`
-	Name           string         `json:"name,omitempty"`
-	Containers     int            `json:"containers,omitempty"`
-	ContainersRun  int            `json:"containers_running,omitempty"`
-	Images         int            `json:"images,omitempty"`
-	Driver         string         `json:"driver,omitempty"`
-	Architecture   string         `json:"architecture,omitempty"`
-	NCPU           int            `json:"ncpu,omitempty"`
-	MemTotal       int64          `json:"mem_total,omitempty"`
-	Sock           string         `json:"sock,omitempty"`
-	Message        string         `json:"message"`
-	Error          string         `json:"error,omitempty"`
+	Reachable     bool           `json:"reachable"`
+	Environment   map[string]any `json:"environment"`
+	APIVersion    string         `json:"api_version,omitempty"`
+	ServerVersion string         `json:"server_version,omitempty"`
+	Name          string         `json:"name,omitempty"`
+	Containers    int            `json:"containers,omitempty"`
+	ContainersRun int            `json:"containers_running,omitempty"`
+	Images        int            `json:"images,omitempty"`
+	Driver        string         `json:"driver,omitempty"`
+	Architecture  string         `json:"architecture,omitempty"`
+	NCPU          int            `json:"ncpu,omitempty"`
+	MemTotal      int64          `json:"mem_total,omitempty"`
+	Sock          string         `json:"sock,omitempty"`
+	Message       string         `json:"message"`
+	Error         string         `json:"error,omitempty"`
 }
 
 func (c *Controller) EngineStatusTool(ctx context.Context, _ *mcp.CallToolRequest, input EngineStatusInput) (*mcp.CallToolResult, any, error) {

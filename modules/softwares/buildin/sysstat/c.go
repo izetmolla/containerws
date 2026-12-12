@@ -50,7 +50,6 @@ echo "==> sysstat removed"
 `) + "\n"
 }
 
-
 func Details() string {
 	return "System activity tools: mpstat (CPU), iostat (disk), and sar (history). Complements the live dashboard with CLI deep-dives."
 }

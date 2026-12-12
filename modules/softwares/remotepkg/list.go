@@ -77,23 +77,23 @@ func (cc *controller) GetRemotePackagesAPI(c fiber.Ctx) error {
 	}
 
 	type remoteItem struct {
-		Name         string   `json:"name"`
-		Details      string   `json:"details"`
-		Category     string   `json:"category"`
-		SubCategory  string   `json:"sub_category"`
-		Tags         []string `json:"tags"`
-		Icon         string   `json:"icon"`
-		Image        string   `json:"image,omitempty"`
-		Color        string   `json:"color"`
-		Order        int      `json:"order"`
-		ServiceUnits []string `json:"service_units"`
-		CanControl   *bool    `json:"can_control,omitempty"`
-		ControlBackend string `json:"control_backend,omitempty"`
-		StartCommand   string `json:"start_command,omitempty"`
-		RestartCommand string `json:"restart_command,omitempty"`
-		StopCommand    string `json:"stop_command,omitempty"`
-		PackageID    string   `json:"package_id"`
-		PackageURL   string   `json:"package_url"`
+		Name           string   `json:"name"`
+		Details        string   `json:"details"`
+		Category       string   `json:"category"`
+		SubCategory    string   `json:"sub_category"`
+		Tags           []string `json:"tags"`
+		Icon           string   `json:"icon"`
+		Image          string   `json:"image,omitempty"`
+		Color          string   `json:"color"`
+		Order          int      `json:"order"`
+		ServiceUnits   []string `json:"service_units"`
+		CanControl     *bool    `json:"can_control,omitempty"`
+		ControlBackend string   `json:"control_backend,omitempty"`
+		StartCommand   string   `json:"start_command,omitempty"`
+		RestartCommand string   `json:"restart_command,omitempty"`
+		StopCommand    string   `json:"stop_command,omitempty"`
+		PackageID      string   `json:"package_id"`
+		PackageURL     string   `json:"package_url"`
 	}
 
 	seen := map[string]struct{}{}

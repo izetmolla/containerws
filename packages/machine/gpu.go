@@ -284,7 +284,7 @@ func readNvidiaGPUs() []GPUMetrics {
 		memUsed := parseFloatMiBToBytes(fields[10])
 		memFree := parseFloatMiBToBytes(fields[11])
 		pciSlot := normalizePCIBusID(fields[4])
-		deviceID := strings.TrimPrefix(strings.ToLower(strings.TrimSpace(fields[5])), "0x")
+		deviceID, _ := strings.CutPrefix(strings.ToLower(strings.TrimSpace(fields[5])), "0x")
 
 		g := GPUMetrics{
 			Name:                strings.TrimSpace(fields[1]),
@@ -348,11 +348,8 @@ func readDRMGPUs() []GPUMetrics {
 	for _, ent := range entries {
 		name := ent.Name()
 		// Only primary DRM cards: card0, card1, … — not card0-DP-1.
-		if !strings.HasPrefix(name, "card") {
-			continue
-		}
-		rest := strings.TrimPrefix(name, "card")
-		if rest == "" {
+		rest, ok := strings.CutPrefix(name, "card")
+		if !ok || rest == "" {
 			continue
 		}
 		if _, err := strconv.Atoi(rest); err != nil {
@@ -365,13 +362,13 @@ func readDRMGPUs() []GPUMetrics {
 			continue
 		}
 
-		vendorID := strings.TrimPrefix(strings.ToLower(readFirstLine(filepath.Join(devPath, "vendor"))), "0x")
-		deviceID := strings.TrimPrefix(strings.ToLower(readFirstLine(filepath.Join(devPath, "device"))), "0x")
+		vendorID, _ := strings.CutPrefix(strings.ToLower(readFirstLine(filepath.Join(devPath, "vendor"))), "0x")
+		deviceID, _ := strings.CutPrefix(strings.ToLower(readFirstLine(filepath.Join(devPath, "device"))), "0x")
 		if vendorID == "" || deviceID == "" {
 			continue
 		}
 
-		classHex := strings.TrimPrefix(strings.ToLower(readFirstLine(filepath.Join(devPath, "class"))), "0x")
+		classHex, _ := strings.CutPrefix(strings.ToLower(readFirstLine(filepath.Join(devPath, "class"))), "0x")
 		// Display controllers: VGA (0300xx) or 3D (0302xx).
 		if len(classHex) >= 4 {
 			base := classHex
@@ -538,18 +535,18 @@ func readDRMConnectors(cardPath, cardName string) []GPUConnector {
 	var out []GPUConnector
 	for _, ent := range entries {
 		name := ent.Name()
-		if !strings.HasPrefix(name, prefix) {
+		connType, ok := strings.CutPrefix(name, prefix)
+		if !ok {
 			continue
 		}
 		connPath := filepath.Join(cardPath, name)
 		status := readFirstLine(filepath.Join(connPath, "status"))
 		enabled := readFirstLine(filepath.Join(connPath, "enabled"))
-		connType := strings.TrimPrefix(name, prefix)
 		// Strip trailing -N index for a cleaner type label (HDMI-A-1 → HDMI-A).
 		typeLabel := connType
-		if i := strings.LastIndex(connType, "-"); i > 0 {
-			if _, err := strconv.Atoi(connType[i+1:]); err == nil {
-				typeLabel = connType[:i]
+		if before, after, ok := strings.CutLast(connType, "-"); ok && before != "" {
+			if _, err := strconv.Atoi(after); err == nil {
+				typeLabel = before
 			}
 		}
 		out = append(out, GPUConnector{
@@ -685,8 +682,8 @@ func knownGPUName(vendorID, deviceID string) string {
 }
 
 func lookupPCIName(vendorID, deviceID string) string {
-	vendorID = strings.ToLower(strings.TrimPrefix(vendorID, "0x"))
-	deviceID = strings.ToLower(strings.TrimPrefix(deviceID, "0x"))
+	vendorID, _ = strings.CutPrefix(strings.ToLower(vendorID), "0x")
+	deviceID, _ = strings.CutPrefix(strings.ToLower(deviceID), "0x")
 	if vendorID == "" || deviceID == "" {
 		return ""
 	}
@@ -737,7 +734,8 @@ func lookupPCINameInFile(path, vendorID, deviceID string) string {
 			continue
 		}
 		if strings.EqualFold(fields[0], deviceID) {
-			return strings.TrimSpace(strings.TrimPrefix(line, "\t"+fields[0]))
+			rest, _ := strings.CutPrefix(line, "\t"+fields[0])
+			return strings.TrimSpace(rest)
 		}
 	}
 	return ""

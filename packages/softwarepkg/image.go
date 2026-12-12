@@ -454,5 +454,6 @@ func AbsoluteImageURL(rawBase, image string) string {
 	if strings.HasPrefix(image, "http://") || strings.HasPrefix(image, "https://") {
 		return image
 	}
-	return JoinRawURL(rawBase, strings.TrimPrefix(image, "/"))
+	image, _ = strings.CutPrefix(image, "/")
+	return JoinRawURL(rawBase, image)
 }

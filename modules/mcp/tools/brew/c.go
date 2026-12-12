@@ -44,7 +44,7 @@ func LoadTools(server *mcp.Server, app *config.AppClients) {
 	}, controller.SearchTool)
 
 	mcp.AddTool(server, &mcp.Tool{
-		Name: "brew_installed",
+		Name:        "brew_installed",
 		Description: "List packages installed via Homebrew on this host (formulae + casks), including outdated flags and Softwares ownership.",
 	}, controller.InstalledTool)
 
@@ -56,7 +56,7 @@ func LoadTools(server *mcp.Server, app *config.AppClients) {
 	}, controller.ActionTool)
 
 	mcp.AddTool(server, &mcp.Tool{
-		Name: "brew_check_updates",
+		Name:        "brew_check_updates",
 		Description: "Run brew update, list outdated packages, and optionally queue upgrades (default true) into Softwares → Installing.",
 	}, controller.CheckUpdatesTool)
 }

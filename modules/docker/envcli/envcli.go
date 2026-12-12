@@ -19,8 +19,7 @@ func Engine(app *config.AppClients, c fiber.Ctx) (*client.Client, error) {
 // Respond maps Docker / Fiber errors to an API response.
 func Respond(app *config.AppClients, c fiber.Ctx, err error) error {
 	r := app.Render()
-	var fe *fiber.Error
-	if errors.As(err, &fe) {
+	if fe, ok := errors.AsType[*fiber.Error](err); ok {
 		return r.Api(c, r.WithError(err), r.WithStatus(fe.Code), r.WithErrorCode("DOCKER_ENV"))
 	}
 	code, msg := dockerclient.MapError(err)

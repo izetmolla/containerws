@@ -10,7 +10,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/google/uuid"
+	"uuid"
+
 	"gorm.io/gorm"
 )
 
@@ -18,7 +19,7 @@ import (
 type ActiveInstallState struct {
 	Active       bool                `json:"active"`
 	JobID        string              `json:"job_id,omitempty"`
-	Status       string              `json:"status"` // idle|running|success|error|cancelled
+	Status       string              `json:"status"`          // idle|running|success|error|cancelled
 	Phase        string              `json:"phase,omitempty"` // waiting_queue | installing
 	WaitingQueue bool                `json:"waiting_queue,omitempty"`
 	Message      string              `json:"message,omitempty"`
@@ -126,15 +127,15 @@ func StartBackgroundInstall(db *gorm.DB, auto bool) error {
 	jobID := uuid.New().String()
 	runCtx, cancel := context.WithTimeout(context.Background(), 30*time.Minute)
 	inst := &activeInstall{
-		jobID:     jobID,
-		status:    "running",
-		phase:     "waiting_queue",
+		jobID:        jobID,
+		status:       "running",
+		phase:        "waiting_queue",
 		waitingQueue: true,
-		message:   "Waiting for software install queue…",
-		auto:      auto,
-		startedAt: time.Now().UTC(),
-		lines:     nil,
-		cancel:    cancel,
+		message:      "Waiting for software install queue…",
+		auto:         auto,
+		startedAt:    time.Now().UTC(),
+		lines:        nil,
+		cancel:       cancel,
 	}
 	job := &setupJob{
 		ID:        jobID,

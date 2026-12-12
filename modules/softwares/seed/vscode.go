@@ -164,9 +164,9 @@ func vscodeCatalogItem() catalogItem {
 		},
 		Versions: []VersionMeta{
 			{
-				Version:       "allusers-1",
-				IsLatest:      true,
-				InstallScript: strings.TrimSpace(vscodeInstallScript) + "\n",
+				Version:         "allusers-1",
+				IsLatest:        true,
+				InstallScript:   strings.TrimSpace(vscodeInstallScript) + "\n",
 				UninstallScript: strings.TrimSpace(vscodeUninstallScript) + "\n",
 			},
 		},

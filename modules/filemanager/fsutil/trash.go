@@ -7,8 +7,9 @@ import (
 	"strings"
 	"time"
 
+	"uuid"
+
 	"github.com/gofiber/fiber/v3"
-	"github.com/google/uuid"
 )
 
 const TrashRetention = 30 * 24 * time.Hour
@@ -115,7 +116,7 @@ func MoveToTrash(home, path string) (TrashInfo, error) {
 		return TrashInfo{}, err
 	}
 
-	id := uuid.NewString()
+	id := uuid.New().String()
 	name := filepath.Base(path)
 	itemDir := TrashItemDir(home, id)
 	contentDir := filepath.Join(itemDir, "content")
@@ -261,17 +262,14 @@ func EmptyTrash(home string) (int, error) {
 }
 
 func TrashIDFromHint(hint string) string {
-	if strings.HasPrefix(hint, "trash:") {
-		return strings.TrimPrefix(hint, "trash:")
+	if after, ok := strings.CutPrefix(hint, "trash:"); ok {
+		return after
 	}
 	return ""
 }
 
 func FormatTrashExpiry(deletedAt time.Time) (expiresAt string, daysLeft int) {
 	expires := deletedAt.UTC().Add(TrashRetention)
-	daysLeft = int(expires.Sub(time.Now().UTC()).Hours() / 24)
-	if daysLeft < 0 {
-		daysLeft = 0
-	}
+	daysLeft = max(int(expires.Sub(time.Now().UTC()).Hours()/24), 0)
 	return expires.Format(time.RFC3339), daysLeft
 }

@@ -117,14 +117,8 @@ func (cc *controller) GetFormulaeAPI(c fiber.Ctx) error {
 	}
 
 	total := len(filtered)
-	start := (page - 1) * limit
-	if start > total {
-		start = total
-	}
-	end := start + limit
-	if end > total {
-		end = total
-	}
+	start := min((page-1)*limit, total)
+	end := min(start+limit, total)
 	pageItems := filtered[start:end]
 
 	out := make([]fiber.Map, 0, len(pageItems))
@@ -191,10 +185,7 @@ func (cc *controller) GetFormulaeAPI(c fiber.Ctx) error {
 
 	totalPages := 1
 	if limit > 0 {
-		totalPages = (total + limit - 1) / limit
-		if totalPages < 1 {
-			totalPages = 1
-		}
+		totalPages = max((total+limit-1)/limit, 1)
 	}
 
 	return r.Api(c, r.WithStatus(fiber.StatusOK), r.WithData(fiber.Map{

@@ -302,9 +302,9 @@ func vscodeServerCatalogItem() catalogItem {
 		},
 		Versions: []VersionMeta{
 			{
-				Version:       "cli-1",
-				IsLatest:      true,
-				InstallScript: strings.TrimSpace(vscodeServerInstallScript) + "\n",
+				Version:         "cli-1",
+				IsLatest:        true,
+				InstallScript:   strings.TrimSpace(vscodeServerInstallScript) + "\n",
 				UninstallScript: strings.TrimSpace(vscodeServerUninstallScript) + "\n",
 			},
 		},

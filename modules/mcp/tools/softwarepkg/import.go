@@ -36,11 +36,11 @@ type RegistriesOutput struct {
 }
 
 type RegistryPublic struct {
-	ID         string `json:"id"`
-	PackageURL string `json:"package_url"`
-	Username   string `json:"username,omitempty"`
-	HasToken   bool   `json:"has_token"`
-	HasPassword bool  `json:"has_password"`
+	ID          string `json:"id"`
+	PackageURL  string `json:"package_url"`
+	Username    string `json:"username,omitempty"`
+	HasToken    bool   `json:"has_token"`
+	HasPassword bool   `json:"has_password"`
 }
 
 func (c *Controller) ImportTool(ctx context.Context, _ *mcp.CallToolRequest, input ImportInput) (*mcp.CallToolResult, any, error) {

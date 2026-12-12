@@ -20,27 +20,27 @@ type PublishRequest struct {
 	// Git ref / branch to clone and push (default main).
 	Ref string
 	// Package metadata + scripts (same fields as ScaffoldRequest).
-	Name          string
-	Details       string
-	Category      string
-	SubCategory   string
-	Tags          []string
-	Icon          string
-	Image         string
-	Color         string
-	Order         int
-	ServiceUnits  []string
-	CanControl    *bool
+	Name           string
+	Details        string
+	Category       string
+	SubCategory    string
+	Tags           []string
+	Icon           string
+	Image          string
+	Color          string
+	Order          int
+	ServiceUnits   []string
+	CanControl     *bool
 	ControlBackend string
 	StartCommand   string
 	RestartCommand string
 	StopCommand    string
-	Version       string
-	Distros       []string
-	AptPackage    string
-	DnfPackage    string
-	ApkPackage    string
-	PacmanPackage string
+	Version        string
+	Distros        []string
+	AptPackage     string
+	DnfPackage     string
+	ApkPackage     string
+	PacmanPackage  string
 	// CustomScript is copied into every install.json (post-install setup; optional).
 	CustomScript string
 	// FromHub scaffolds install.json for every izetmolla/containerws workspace tag.
@@ -64,20 +64,20 @@ type PublishRequest struct {
 
 // PublishResult summarizes a publish run.
 type PublishResult struct {
-	Name       string   `json:"name"`
-	Repo       string   `json:"repo"`
-	Ref        string   `json:"ref"`
-	WorkDir    string   `json:"work_dir,omitempty"`
-	Files      []string `json:"files"`
-	Distros    []string `json:"distros"`
-	Commit     string   `json:"commit,omitempty"`
-	Pushed     bool     `json:"pushed"`
-	DryRun     bool     `json:"dry_run,omitempty"`
-	RemoteURL  string   `json:"remote_url"` // sanitized (no credentials)
-	Message    string   `json:"message"`
-	CloneLog   string   `json:"clone_log,omitempty"`
-	CommitLog  string   `json:"commit_log,omitempty"`
-	PushLog    string   `json:"push_log,omitempty"`
+	Name      string   `json:"name"`
+	Repo      string   `json:"repo"`
+	Ref       string   `json:"ref"`
+	WorkDir   string   `json:"work_dir,omitempty"`
+	Files     []string `json:"files"`
+	Distros   []string `json:"distros"`
+	Commit    string   `json:"commit,omitempty"`
+	Pushed    bool     `json:"pushed"`
+	DryRun    bool     `json:"dry_run,omitempty"`
+	RemoteURL string   `json:"remote_url"` // sanitized (no credentials)
+	Message   string   `json:"message"`
+	CloneLog  string   `json:"clone_log,omitempty"`
+	CommitLog string   `json:"commit_log,omitempty"`
+	PushLog   string   `json:"push_log,omitempty"`
 }
 
 // Publish clones the registry repo, scaffolds the package, commits, and pushes.
@@ -148,15 +148,15 @@ func Publish(ctx context.Context, req PublishRequest) (*PublishResult, error) {
 	}
 
 	scaffoldReq := ScaffoldRequest{
-		Name:          name,
-		Details:       req.Details,
-		Category:      req.Category,
-		SubCategory:   req.SubCategory,
-		Tags:          req.Tags,
-		Icon:          req.Icon,
-		Image:         req.Image,
-		Color:         req.Color,
-		Order:         req.Order,
+		Name:           name,
+		Details:        req.Details,
+		Category:       req.Category,
+		SubCategory:    req.SubCategory,
+		Tags:           req.Tags,
+		Icon:           req.Icon,
+		Image:          req.Image,
+		Color:          req.Color,
+		Order:          req.Order,
 		ServiceUnits:   req.ServiceUnits,
 		CanControl:     req.CanControl,
 		ControlBackend: req.ControlBackend,
@@ -164,17 +164,17 @@ func Publish(ctx context.Context, req PublishRequest) (*PublishResult, error) {
 		RestartCommand: req.RestartCommand,
 		StopCommand:    req.StopCommand,
 		Version:        req.Version,
-		Distros:       req.Distros,
-		AptPackage:    req.AptPackage,
-		DnfPackage:    req.DnfPackage,
-		ApkPackage:    req.ApkPackage,
-		PacmanPackage: req.PacmanPackage,
-		CustomScript:  req.CustomScript,
-		OutputDir:     workDir,
-		Overwrite:     true,
-		FromHub:       req.FromHub,
-		HubImage:      req.HubImage,
-		AlsoAny:       req.AlsoAny || req.FromHub,
+		Distros:        req.Distros,
+		AptPackage:     req.AptPackage,
+		DnfPackage:     req.DnfPackage,
+		ApkPackage:     req.ApkPackage,
+		PacmanPackage:  req.PacmanPackage,
+		CustomScript:   req.CustomScript,
+		OutputDir:      workDir,
+		Overwrite:      true,
+		FromHub:        req.FromHub,
+		HubImage:       req.HubImage,
+		AlsoAny:        req.AlsoAny || req.FromHub,
 	}
 	scaf, err := Scaffold(scaffoldReq)
 	if err != nil {

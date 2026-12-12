@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -13,12 +14,12 @@ type actionJob struct {
 	ID        string    `json:"id"`
 	Action    string    `json:"action"`
 	Names     []string  `json:"names"`
-	Kind      string    `json:"kind"` // formula | cask
+	Kind      string    `json:"kind"`   // formula | cask
 	Status    string    `json:"status"` // pending|running|success|error
 	Log       string    `json:"log"`
 	Error     string    `json:"error,omitempty"`
 	StartedAt time.Time `json:"started_at"`
-	EndedAt   time.Time `json:"ended_at,omitempty"`
+	EndedAt   time.Time `json:"ended_at,omitzero"`
 }
 
 var (
@@ -46,14 +47,9 @@ func listRecentJobs(limit int) []actionJob {
 			out = append(out, *j)
 		}
 	}
-	// newest first (simple)
-	for i := 0; i < len(out); i++ {
-		for k := i + 1; k < len(out); k++ {
-			if out[k].StartedAt.After(out[i].StartedAt) {
-				out[i], out[k] = out[k], out[i]
-			}
-		}
-	}
+	slices.SortFunc(out, func(a, b actionJob) int {
+		return b.StartedAt.Compare(a.StartedAt)
+	})
 	if limit > 0 && len(out) > limit {
 		out = out[:limit]
 	}

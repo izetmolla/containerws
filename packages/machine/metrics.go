@@ -465,12 +465,12 @@ func lookupMountInfo(mount string) (device, fstype string) {
 	for sc.Scan() {
 		line := sc.Text()
 		// mountinfo: ... - fstype source superopts
-		parts := strings.Split(line, " - ")
-		if len(parts) != 2 {
+		before, after, ok := strings.Cut(line, " - ")
+		if !ok || strings.Contains(after, " - ") {
 			continue
 		}
-		left := strings.Fields(parts[0])
-		right := strings.Fields(parts[1])
+		left := strings.Fields(before)
+		right := strings.Fields(after)
 		if len(left) < 5 || len(right) < 2 {
 			continue
 		}

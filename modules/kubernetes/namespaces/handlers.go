@@ -47,16 +47,16 @@ type nsRow struct {
 }
 
 type nsDetail struct {
-	Name         string            `json:"name"`
-	Status       string            `json:"status"`
-	CreatedAt    string            `json:"created_at"`
-	Labels       map[string]string `json:"labels,omitempty"`
-	Annotations  map[string]string `json:"annotations,omitempty"`
-	Pods         int               `json:"pods"`
-	Deployments  int               `json:"deployments"`
-	Services     int               `json:"services"`
-	ConfigMaps   int               `json:"configmaps"`
-	Secrets      int               `json:"secrets"`
+	Name        string            `json:"name"`
+	Status      string            `json:"status"`
+	CreatedAt   string            `json:"created_at"`
+	Labels      map[string]string `json:"labels,omitempty"`
+	Annotations map[string]string `json:"annotations,omitempty"`
+	Pods        int               `json:"pods"`
+	Deployments int               `json:"deployments"`
+	Services    int               `json:"services"`
+	ConfigMaps  int               `json:"configmaps"`
+	Secrets     int               `json:"secrets"`
 }
 
 func (cc *controller) ListAPI(c fiber.Ctx) error {
@@ -190,7 +190,7 @@ func (cc *controller) CreateAPI(c fiber.Ctx) error {
 	ctx, cancel := context.WithTimeout(c.Context(), 15*time.Second)
 	defer cancel()
 	ns, err := cli.CoreV1().Namespaces().Create(ctx, &corev1.Namespace{
-		ObjectMeta: metav1.ObjectMeta{Name: name, Labels: body.Labels},
+		Name: name, Labels: body.Labels,
 	}, metav1.CreateOptions{})
 	if err != nil {
 		return cc.respondErr(c, err)

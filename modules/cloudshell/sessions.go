@@ -6,7 +6,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/google/uuid"
+	"uuid"
+
 	"github.com/izetmolla/containerws/models"
 )
 

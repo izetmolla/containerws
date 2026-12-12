@@ -34,16 +34,16 @@ func (cc *controller) respondErr(c fiber.Ctx, err error) error {
 }
 
 type listResult struct {
-	Path       string         `json:"path"`
-	Parent     string         `json:"parent,omitempty"`
-	Exists     bool           `json:"exists"`
-	IsDir      bool           `json:"is_dir"`
-	Entries    []fsutil.Entry `json:"entries"`
-	Total      int            `json:"total"`
-	Truncated  bool           `json:"truncated,omitempty"`
-	Roots      []fsutil.Root  `json:"roots"`
+	Path       string            `json:"path"`
+	Parent     string            `json:"parent,omitempty"`
+	Exists     bool              `json:"exists"`
+	IsDir      bool              `json:"is_dir"`
+	Entries    []fsutil.Entry    `json:"entries"`
+	Total      int               `json:"total"`
+	Truncated  bool              `json:"truncated,omitempty"`
+	Roots      []fsutil.Root     `json:"roots"`
 	User       *identity.Context `json:"user"`
-	ShowHidden bool           `json:"show_hidden"`
+	ShowHidden bool              `json:"show_hidden"`
 }
 
 // ListAPI GET /filemanager/list?path=&show_hidden=1&as_user=
@@ -181,8 +181,8 @@ func (cc *controller) ListAPI(c fiber.Ctx) error {
 }
 
 type statResult struct {
-	Entry  *fsutil.Entry    `json:"entry,omitempty"`
-	Exists bool             `json:"exists"`
+	Entry  *fsutil.Entry     `json:"entry,omitempty"`
+	Exists bool              `json:"exists"`
 	User   *identity.Context `json:"user"`
 }
 

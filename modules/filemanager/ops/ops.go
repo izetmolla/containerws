@@ -78,10 +78,10 @@ func (cc *controller) resolve(c fiber.Ctx) (*identity.Context, error) {
 }
 
 type pathBody struct {
-	Path     string `json:"path"`
-	Mode     string `json:"mode,omitempty"`
-	Content  string `json:"content,omitempty"`
-	Recursive bool  `json:"recursive,omitempty"`
+	Path      string `json:"path"`
+	Mode      string `json:"mode,omitempty"`
+	Content   string `json:"content,omitempty"`
+	Recursive bool   `json:"recursive,omitempty"`
 }
 
 type twoPathBody struct {

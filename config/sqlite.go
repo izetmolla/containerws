@@ -6,8 +6,9 @@ import (
 	"path/filepath"
 	"strings"
 
+	"uuid"
+
 	"github.com/glebarez/sqlite"
-	"github.com/google/uuid"
 	"github.com/spf13/viper"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"

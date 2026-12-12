@@ -12,21 +12,21 @@ import (
 )
 
 const (
-	DefaultHubImage      = "izetmolla/containerws"
-	defaultHubTagsURL    = "https://hub.docker.com/v2/repositories/%s/%s/tags"
+	DefaultHubImage       = "izetmolla/containerws"
+	defaultHubTagsURL     = "https://hub.docker.com/v2/repositories/%s/%s/tags"
 	defaultHubHTTPTimeout = 30 * time.Second
 )
 
 // HubTag is one Docker Hub tag for a containerws (or similar) image.
 type HubTag struct {
-	Name         string   `json:"name"`
-	DistroID     string   `json:"distro_id,omitempty"`
-	DistroVersion string  `json:"distro_version,omitempty"`
-	Image        string   `json:"image"` // full image:tag
-	PackageFamily string  `json:"package_family,omitempty"`
+	Name          string   `json:"name"`
+	DistroID      string   `json:"distro_id,omitempty"`
+	DistroVersion string   `json:"distro_version,omitempty"`
+	Image         string   `json:"image"` // full image:tag
+	PackageFamily string   `json:"package_family,omitempty"`
 	Architectures []string `json:"architectures,omitempty"`
-	Workspace    bool     `json:"workspace"` // true when tag maps to a runnable workspace distro
-	LastUpdated  string   `json:"last_updated,omitempty"`
+	Workspace     bool     `json:"workspace"` // true when tag maps to a runnable workspace distro
+	LastUpdated   string   `json:"last_updated,omitempty"`
 }
 
 // ListHubTagsOptions controls Docker Hub tag listing.
@@ -115,10 +115,10 @@ func ParseContainerWSTag(tag string) (distroID, distroVersion string, ok bool) {
 	}
 	for _, d := range known {
 		prefix := d + "-"
-		if !strings.HasPrefix(tag, prefix) {
+		rem, ok := strings.CutPrefix(tag, prefix)
+		if !ok {
 			continue
 		}
-		rem := strings.TrimPrefix(tag, prefix)
 		if rem == "" {
 			return "", "", false
 		}
@@ -164,9 +164,9 @@ func HubTargets(tags []HubTag, softName string, req ScaffoldRequest) []DistroTar
 }
 
 type hubTagsPage struct {
-	Count   int           `json:"count"`
-	Next    string        `json:"next"`
-	Results []hubTagRow   `json:"results"`
+	Count   int         `json:"count"`
+	Next    string      `json:"next"`
+	Results []hubTagRow `json:"results"`
 }
 
 type hubTagRow struct {

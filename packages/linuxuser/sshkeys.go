@@ -32,16 +32,16 @@ type AuthorizedKey struct {
 
 // IdentityKey describes the user's primary SSH identity keypair.
 type IdentityKey struct {
-	Exists       bool   `json:"exists"`
-	Type         string `json:"type,omitempty"`
-	PrivatePath  string `json:"private_path,omitempty"`
-	PublicPath   string `json:"public_path,omitempty"`
-	PublicKey    string `json:"public_key,omitempty"`
-	Fingerprint  string `json:"fingerprint,omitempty"`
-	Comment      string `json:"comment,omitempty"`
-	PrivateKey   string `json:"private_key,omitempty"` // only when explicitly requested
-	HasPrivate   bool   `json:"has_private"`
-	HasPublic    bool   `json:"has_public"`
+	Exists      bool   `json:"exists"`
+	Type        string `json:"type,omitempty"`
+	PrivatePath string `json:"private_path,omitempty"`
+	PublicPath  string `json:"public_path,omitempty"`
+	PublicKey   string `json:"public_key,omitempty"`
+	Fingerprint string `json:"fingerprint,omitempty"`
+	Comment     string `json:"comment,omitempty"`
+	PrivateKey  string `json:"private_key,omitempty"` // only when explicitly requested
+	HasPrivate  bool   `json:"has_private"`
+	HasPublic   bool   `json:"has_public"`
 }
 
 // SSHKeysStatus is the panel payload for a Linux user's SSH keys.

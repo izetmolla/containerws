@@ -129,11 +129,9 @@ func (cc *controller) CreateDaemonSetAPI(c fiber.Ctx) error {
 	}
 
 	ds := &appsv1.DaemonSet{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      name,
-			Namespace: ns,
-			Labels:    matchLabels,
-		},
+		Name:      name,
+		Namespace: ns,
+		Labels:    matchLabels,
 		Spec: appsv1.DaemonSetSpec{
 			Selector: &metav1.LabelSelector{MatchLabels: matchLabels},
 			Template: corev1.PodTemplateSpec{

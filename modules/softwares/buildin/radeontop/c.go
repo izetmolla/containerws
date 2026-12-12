@@ -44,7 +44,6 @@ echo "==> radeontop removed"
 `) + "\n"
 }
 
-
 func Details() string {
 	return "Live AMD Radeon GPU utilization monitor. Shows graphics, memory, and shader activity for amdgpu/radeon devices from a shell."
 }

@@ -151,7 +151,7 @@ func (cc *controller) CreatePVCAPI(c fiber.Ctx) error {
 	}
 
 	pvc := &corev1.PersistentVolumeClaim{
-		ObjectMeta: metav1.ObjectMeta{Name: name, Namespace: ns},
+		Name: name, Namespace: ns,
 		Spec: corev1.PersistentVolumeClaimSpec{
 			AccessModes: modes,
 			Resources: corev1.VolumeResourceRequirements{

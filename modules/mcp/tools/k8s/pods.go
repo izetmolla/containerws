@@ -356,7 +356,7 @@ func (c *Controller) PodsRunTool(ctx context.Context, _ *mcp.CallToolRequest, in
 	}
 	labels := map[string]string{"app": name, "created-by": "containerws-mcp"}
 	pod := &corev1.Pod{
-		ObjectMeta: metav1.ObjectMeta{Name: name, Namespace: ns, Labels: labels},
+		Name: name, Namespace: ns, Labels: labels,
 		Spec: corev1.PodSpec{
 			RestartPolicy: corev1.RestartPolicyNever,
 			Containers: []corev1.Container{{
@@ -382,7 +382,7 @@ func (c *Controller) PodsRunTool(ctx context.Context, _ *mcp.CallToolRequest, in
 	}
 	if input.Port != nil && *input.Port > 0 {
 		svc := &corev1.Service{
-			ObjectMeta: metav1.ObjectMeta{Name: name, Namespace: ns, Labels: labels},
+			Name: name, Namespace: ns, Labels: labels,
 			Spec: corev1.ServiceSpec{
 				Selector: labels,
 				Ports: []corev1.ServicePort{{

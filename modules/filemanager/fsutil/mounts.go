@@ -122,12 +122,12 @@ func ListMountedDisks() []Root {
 
 func parseMountInfo(line string) (root, mount, fstype, source string, ok bool) {
 	// Format: … root mountpoint mountopts [optional…] - fstype source superopts
-	sep := strings.Index(line, " - ")
-	if sep < 0 {
+	before, after, ok := strings.Cut(line, " - ")
+	if !ok {
 		return "", "", "", "", false
 	}
-	left := strings.Fields(line[:sep])
-	right := strings.Fields(line[sep+3:])
+	left := strings.Fields(before)
+	right := strings.Fields(after)
 	// left: id parent major:minor root mountpoint opts [opt]*
 	if len(left) < 6 || len(right) < 2 {
 		return "", "", "", "", false

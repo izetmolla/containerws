@@ -187,9 +187,7 @@ func buildSpec(body ingressBody) (networkingv1.IngressSpec, error) {
 		}
 		rules = append(rules, networkingv1.IngressRule{
 			Host: strings.TrimSpace(rule.Host),
-			IngressRuleValue: networkingv1.IngressRuleValue{
-				HTTP: &networkingv1.HTTPIngressRuleValue{Paths: paths},
-			},
+			HTTP: &networkingv1.HTTPIngressRuleValue{Paths: paths},
 		})
 	}
 
@@ -394,12 +392,10 @@ func (cc *controller) CreateAPI(c fiber.Ctx) error {
 	ctx, cancel := context.WithTimeout(c.Context(), 20*time.Second)
 	defer cancel()
 	ing, err := cli.NetworkingV1().Ingresses(ns).Create(ctx, &networkingv1.Ingress{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:        name,
-			Labels:      body.Labels,
-			Annotations: body.Annotations,
-		},
-		Spec: spec,
+		Name:        name,
+		Labels:      body.Labels,
+		Annotations: body.Annotations,
+		Spec:        spec,
 	}, metav1.CreateOptions{})
 	if err != nil {
 		return cc.respondErr(c, err)

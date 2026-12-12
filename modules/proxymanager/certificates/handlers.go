@@ -80,15 +80,15 @@ func (cc *controller) GetAPI(c fiber.Ctx) error {
 }
 
 type certBody struct {
-	Name              string `json:"name"`
-	Domains           string `json:"domains"`
-	Source            string `json:"source"`
-	CertPEM           string `json:"cert_pem"`
-	KeyPEM            string `json:"key_pem"`
-	CertPath          string `json:"cert_path"`
-	KeyPath           string `json:"key_path"`
-	LetsEncryptEmail  string `json:"letsencrypt_email"`
-	Notes             string `json:"notes"`
+	Name             string `json:"name"`
+	Domains          string `json:"domains"`
+	Source           string `json:"source"`
+	CertPEM          string `json:"cert_pem"`
+	KeyPEM           string `json:"key_pem"`
+	CertPath         string `json:"cert_path"`
+	KeyPath          string `json:"key_path"`
+	LetsEncryptEmail string `json:"letsencrypt_email"`
+	Notes            string `json:"notes"`
 }
 
 func (cc *controller) CreateAPI(c fiber.Ctx) error {

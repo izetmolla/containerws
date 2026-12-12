@@ -27,8 +27,8 @@ func TestGateProfileRequiresActiveSession(t *testing.T) {
 		t.Fatalf("missing username: got %v", err)
 	}
 
-	var gate *sessionGateError
-	if !errors.As(err, &gate) || gate.title == "" {
+	gate, ok := errors.AsType[*sessionGateError](err)
+	if !ok || gate.title == "" {
 		t.Fatal("expected sessionGateError with title")
 	}
 }

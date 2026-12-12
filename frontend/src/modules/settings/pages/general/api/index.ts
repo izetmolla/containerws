@@ -45,11 +45,18 @@ export type GeneralSettings = {
   kubernetes_enabled: boolean
   proxymanager_enabled: boolean
   brew_enabled: boolean
+  cfzerotrust_enabled: boolean
   localhost_auto_login: boolean
   docker: DockerModuleStatus
   kubernetes: KubernetesModuleStatus
   proxymanager: ProxymanagerModuleStatus
   brew: BrewModuleStatus
+  cfzerotrust: {
+    installed: boolean
+    registered: boolean
+    connected: boolean
+    installing?: boolean
+  }
 }
 
 export type GeneralSettingsResponse = {
@@ -84,6 +91,7 @@ export async function updateModuleSettings(input: {
   kubernetes_enabled?: boolean
   proxymanager_enabled?: boolean
   brew_enabled?: boolean
+  cfzerotrust_enabled?: boolean
   localhost_auto_login?: boolean
 }) {
   return ApiService.fetchData<GeneralSettingsResponse>({

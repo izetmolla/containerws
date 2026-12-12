@@ -111,10 +111,10 @@ func (cc *controller) ListEnvironmentsAPI(c fiber.Ctx) error {
 		out = append(out, envPublic(row, false))
 	}
 	return r.Api(c, r.WithStatus(fiber.StatusOK), r.WithData(fiber.Map{
-		"data":        out,
-		"groups":      groups,
-		"core_names":  environments.CoreNames(),
-		"ungrouped":   environments.UngroupedGroupFilter(),
+		"data":       out,
+		"groups":     groups,
+		"core_names": environments.CoreNames(),
+		"ungrouped":  environments.UngroupedGroupFilter(),
 	}))
 }
 

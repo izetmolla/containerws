@@ -67,7 +67,7 @@ func ExportRegistry(ctx context.Context, root string) (*ExportResult, error) {
 			Color:          item.Software.Color,
 			Order:          item.Software.Order,
 			ServiceUnits:   item.Software.ServiceUnits,
-			CanControl:     boolPtr(item.Software.CanControl),
+			CanControl:     new(item.Software.CanControl),
 			ControlBackend: item.Software.ControlBackend,
 			StartCommand:   item.Software.StartCommand,
 			RestartCommand: item.Software.RestartCommand,
@@ -210,8 +210,6 @@ func upsertIndex(idx *softwarepkg.CatalogIndex, meta softwarepkg.PackageMeta) {
 	}
 	idx.Softwares = append(idx.Softwares, meta)
 }
-
-func boolPtr(v bool) *bool { return &v }
 
 func writeJSON(path string, v any) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {

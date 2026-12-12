@@ -241,9 +241,9 @@ func chromeCatalogItem() catalogItem {
 		},
 		Versions: []VersionMeta{
 			{
-				Version:       "allusers-1",
-				IsLatest:      true,
-				InstallScript: strings.TrimSpace(chromeInstallScript) + "\n",
+				Version:         "allusers-1",
+				IsLatest:        true,
+				InstallScript:   strings.TrimSpace(chromeInstallScript) + "\n",
 				UninstallScript: strings.TrimSpace(chromeUninstallScript) + "\n",
 			},
 		},

@@ -44,7 +44,6 @@ echo "==> nvtop removed"
 `) + "\n"
 }
 
-
 func Details() string {
 	return "Universal GPU process monitor (htop for graphics). Works across NVIDIA, AMD, Intel, and other DRM GPUs — utilization, VRAM, and per-process use."
 }

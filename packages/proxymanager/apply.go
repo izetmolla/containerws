@@ -16,8 +16,8 @@ import (
 
 // ApplyOptions controls Apply behavior.
 type ApplyOptions struct {
-	AppBaseURL string // used to resolve app_path upstreams
-	PreviewOnly bool  // generate configs only, do not reload runtimes
+	AppBaseURL  string // used to resolve app_path upstreams
+	PreviewOnly bool   // generate configs only, do not reload runtimes
 }
 
 // ApplyResult is returned to API handlers.

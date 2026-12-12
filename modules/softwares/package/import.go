@@ -48,13 +48,13 @@ func (cc *controller) ImportSoftwareAPI(c fiber.Ctx) error {
 
 	return r.Api(c, r.WithContext(ctx), r.WithStatus(fiber.StatusOK), r.WithData(fiber.Map{
 		"data": fiber.Map{
-			"software":     res.Software,
-			"version":      res.Version,
-			"created_sw":   res.CreatedSW,
-			"created_ver":  res.CreatedVer,
-			"install_url":  res.InstallURL,
-			"meta_url":     res.MetaURL,
-			"tried_paths":  res.TriedPaths,
+			"software":    res.Software,
+			"version":     res.Version,
+			"created_sw":  res.CreatedSW,
+			"created_ver": res.CreatedVer,
+			"install_url": res.InstallURL,
+			"meta_url":    res.MetaURL,
+			"tried_paths": res.TriedPaths,
 		},
 		"message": "Imported " + res.Software.Name + " " + res.Version.Version,
 	}))

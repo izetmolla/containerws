@@ -44,7 +44,6 @@ echo "==> iftop removed"
 `) + "\n"
 }
 
-
 func Details() string {
 	return "Live network bandwidth monitor grouped by remote host. Use it from a shell when you need connection-level traffic detail beyond dashboard totals."
 }

@@ -287,9 +287,9 @@ func cursoraiCatalogItem() catalogItem {
 		},
 		Versions: []VersionMeta{
 			{
-				Version:       "allusers-2",
-				IsLatest:      true,
-				InstallScript: strings.TrimSpace(cursorInstallScript) + "\n",
+				Version:         "allusers-2",
+				IsLatest:        true,
+				InstallScript:   strings.TrimSpace(cursorInstallScript) + "\n",
 				UninstallScript: strings.TrimSpace(cursorUninstallScript) + "\n",
 			},
 		},

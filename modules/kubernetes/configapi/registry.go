@@ -8,7 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/google/uuid"
+	"uuid"
+
 	"github.com/izetmolla/containerws/config"
 	"github.com/izetmolla/containerws/models"
 	"github.com/izetmolla/containerws/packages/kubeclient"

@@ -10,15 +10,15 @@ import (
 )
 
 type ImageInput struct {
-	Name      string `json:"name" jsonschema:"required software / package name"`
-	Action    string `json:"action,omitempty" jsonschema:"set | find | generate (default find when image empty, else set)"`
-	Image     string `json:"image,omitempty" jsonschema:"https URL or data:image URI when action=set"`
-	Domain    string `json:"domain,omitempty" jsonschema:"optional domain hint for find (e.g. nginx.org)"`
-	Query     string `json:"query,omitempty" jsonschema:"optional logo search slug (defaults to name)"`
-	Color     string `json:"color,omitempty" jsonschema:"hex color for generated SVG (default #0ea5e9)"`
-	ApplyLocal *bool `json:"apply_local,omitempty" jsonschema:"update local Softwares.image when row exists (default true)"`
-	OutputDir string `json:"output_dir,omitempty" jsonschema:"optional registry root to write package.json image (+ image.svg when generated)"`
-	Overwrite bool   `json:"overwrite,omitempty" jsonschema:"allow overwriting image.svg under output_dir"`
+	Name       string `json:"name" jsonschema:"required software / package name"`
+	Action     string `json:"action,omitempty" jsonschema:"set | find | generate (default find when image empty, else set)"`
+	Image      string `json:"image,omitempty" jsonschema:"https URL or data:image URI when action=set"`
+	Domain     string `json:"domain,omitempty" jsonschema:"optional domain hint for find (e.g. nginx.org)"`
+	Query      string `json:"query,omitempty" jsonschema:"optional logo search slug (defaults to name)"`
+	Color      string `json:"color,omitempty" jsonschema:"hex color for generated SVG (default #0ea5e9)"`
+	ApplyLocal *bool  `json:"apply_local,omitempty" jsonschema:"update local Softwares.image when row exists (default true)"`
+	OutputDir  string `json:"output_dir,omitempty" jsonschema:"optional registry root to write package.json image (+ image.svg when generated)"`
+	Overwrite  bool   `json:"overwrite,omitempty" jsonschema:"allow overwriting image.svg under output_dir"`
 }
 
 type ImageOutput struct {

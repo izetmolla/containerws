@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/google/uuid"
+	"uuid"
 )
 
 const syncQueueChannel = "environments:sync:queue"
@@ -127,5 +127,5 @@ func (m *Environments) stopSyncQueueSubscriber() {
 }
 
 func newInstanceID() string {
-	return uuid.NewString()
+	return uuid.New().String()
 }

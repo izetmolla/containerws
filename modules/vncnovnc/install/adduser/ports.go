@@ -165,7 +165,8 @@ func PickFreePort(start, end int, used map[int]struct{}) (int, error) {
 		}
 		return candidate, nil
 	}
-	for candidate := start; candidate <= end; candidate++ {
+	for n := range span {
+		candidate := start + n
 		if _, ok := used[candidate]; ok {
 			continue
 		}
@@ -232,7 +233,8 @@ func IsSessionLiveOn(vncBind string, vncPort, novncPort int) bool {
 
 // PickFreeDisplay finds an unused X display number (:N).
 func PickFreeDisplay() (int, error) {
-	for d := 1; d <= 999; d++ {
+	for n := range 999 {
+		d := n + 1
 		lock := fmt.Sprintf("/tmp/.X%d-lock", d)
 		sock := fmt.Sprintf("/tmp/.X11-unix/X%d", d)
 		if _, err := os.Stat(lock); err == nil {

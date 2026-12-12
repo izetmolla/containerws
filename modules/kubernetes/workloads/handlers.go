@@ -402,21 +402,21 @@ func (cc *controller) DeletePodAPI(c fiber.Ctx) error {
 }
 
 type deployDetail struct {
-	Namespace      string            `json:"namespace"`
-	Name           string            `json:"name"`
-	Ready          string            `json:"ready"`
-	UpToDate       int32             `json:"up_to_date"`
-	Available      int32             `json:"available"`
-	Replicas       int32             `json:"replicas"`
-	Updated        int32             `json:"updated_replicas"`
-	Unavailable    int32             `json:"unavailable"`
-	CreatedAt      string            `json:"created_at"`
-	Images         []string          `json:"images"`
-	Labels         map[string]string `json:"labels,omitempty"`
-	Selector       map[string]string `json:"selector,omitempty"`
-	Strategy       string            `json:"strategy,omitempty"`
-	Conditions     []fiber.Map       `json:"conditions,omitempty"`
-	Containers     []fiber.Map       `json:"containers,omitempty"`
+	Namespace   string            `json:"namespace"`
+	Name        string            `json:"name"`
+	Ready       string            `json:"ready"`
+	UpToDate    int32             `json:"up_to_date"`
+	Available   int32             `json:"available"`
+	Replicas    int32             `json:"replicas"`
+	Updated     int32             `json:"updated_replicas"`
+	Unavailable int32             `json:"unavailable"`
+	CreatedAt   string            `json:"created_at"`
+	Images      []string          `json:"images"`
+	Labels      map[string]string `json:"labels,omitempty"`
+	Selector    map[string]string `json:"selector,omitempty"`
+	Strategy    string            `json:"strategy,omitempty"`
+	Conditions  []fiber.Map       `json:"conditions,omitempty"`
+	Containers  []fiber.Map       `json:"containers,omitempty"`
 }
 
 type deployRow struct {
@@ -547,11 +547,9 @@ func (cc *controller) CreateDeploymentAPI(c fiber.Ctx) error {
 	}
 
 	dep := &appsv1.Deployment{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      name,
-			Namespace: ns,
-			Labels:    matchLabels,
-		},
+		Name:      name,
+		Namespace: ns,
+		Labels:    matchLabels,
 		Spec: appsv1.DeploymentSpec{
 			Replicas: &replicas,
 			Selector: &metav1.LabelSelector{MatchLabels: matchLabels},

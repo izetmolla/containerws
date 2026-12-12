@@ -197,12 +197,12 @@ func (cc *controller) ApplyYAMLAPI(c fiber.Ctx) error {
 }
 
 type createBody struct {
-	Namespace string            `json:"namespace"`
-	Name      string            `json:"name"`
-	Type      string            `json:"type"`
-	Port      int32             `json:"port"`
-	TargetPort int32            `json:"target_port"`
-	Selector  map[string]string `json:"selector"`
+	Namespace  string            `json:"namespace"`
+	Name       string            `json:"name"`
+	Type       string            `json:"type"`
+	Port       int32             `json:"port"`
+	TargetPort int32             `json:"target_port"`
+	Selector   map[string]string `json:"selector"`
 }
 
 func (cc *controller) CreateAPI(c fiber.Ctx) error {
@@ -239,7 +239,7 @@ func (cc *controller) CreateAPI(c fiber.Ctx) error {
 	ctx, cancel := context.WithTimeout(c.Context(), 20*time.Second)
 	defer cancel()
 	svc, err := cli.CoreV1().Services(ns).Create(ctx, &corev1.Service{
-		ObjectMeta: metav1.ObjectMeta{Name: name},
+		Name: name,
 		Spec: corev1.ServiceSpec{
 			Type:     svcType,
 			Selector: body.Selector,

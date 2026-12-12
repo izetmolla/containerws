@@ -44,7 +44,6 @@ echo "==> htop removed"
 `) + "\n"
 }
 
-
 func Details() string {
 	return "Interactive process viewer for live CPU and memory per process. Useful from the shell when investigating load on this VM."
 }

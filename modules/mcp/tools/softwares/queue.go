@@ -12,10 +12,10 @@ import (
 type QueueInput struct{}
 
 type QueueOutput struct {
-	Running bool                     `json:"running"`
-	Pending int                      `json:"pending"`
+	Running bool                      `json:"running"`
+	Pending int                       `json:"pending"`
 	Items   []swinstall.QueueViewItem `json:"items"`
-	Message string                   `json:"message"`
+	Message string                    `json:"message"`
 }
 
 func (c *Controller) QueueTool(ctx context.Context, _ *mcp.CallToolRequest, _ QueueInput) (*mcp.CallToolResult, any, error) {

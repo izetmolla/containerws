@@ -30,12 +30,12 @@ type SearchHit struct {
 }
 
 type SearchOutput struct {
-	Query     string            `json:"query"`
-	Count     int               `json:"count"`
-	Hits      []SearchHit       `json:"hits"`
-	Host      pkglib.HostFacts  `json:"host"`
-	Message   string            `json:"message"`
-	NextSteps []string          `json:"next_steps"`
+	Query     string           `json:"query"`
+	Count     int              `json:"count"`
+	Hits      []SearchHit      `json:"hits"`
+	Host      pkglib.HostFacts `json:"host"`
+	Message   string           `json:"message"`
+	NextSteps []string         `json:"next_steps"`
 }
 
 func (c *Controller) db() *gorm.DB {

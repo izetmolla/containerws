@@ -47,7 +47,7 @@ func LoadTools(server *mcp.Server, app *config.AppClients) {
 	}, controller.ServiceTool)
 
 	mcp.AddTool(server, &mcp.Tool{
-		Name: "softwares_queue",
+		Name:        "softwares_queue",
 		Description: "Show the Softwares install queue (pending/running/failed), including Brew jobs serialized with Softwares installs.",
 	}, controller.QueueTool)
 

@@ -350,8 +350,8 @@ func (c *Controller) ResourcesScaleTool(ctx context.Context, _ *mcp.CallToolRequ
 	case "deployment":
 		if input.Scale != nil {
 			scale, err = resolved.Client.AppsV1().Deployments(ns).UpdateScale(runCtx, name, &autoscalingv1.Scale{
-				ObjectMeta: metav1.ObjectMeta{Name: name, Namespace: ns},
-				Spec:       autoscalingv1.ScaleSpec{Replicas: *input.Scale},
+				Name: name, Namespace: ns,
+				Spec: autoscalingv1.ScaleSpec{Replicas: *input.Scale},
 			}, metav1.UpdateOptions{})
 			updated = true
 		} else {
@@ -360,8 +360,8 @@ func (c *Controller) ResourcesScaleTool(ctx context.Context, _ *mcp.CallToolRequ
 	case "statefulset":
 		if input.Scale != nil {
 			scale, err = resolved.Client.AppsV1().StatefulSets(ns).UpdateScale(runCtx, name, &autoscalingv1.Scale{
-				ObjectMeta: metav1.ObjectMeta{Name: name, Namespace: ns},
-				Spec:       autoscalingv1.ScaleSpec{Replicas: *input.Scale},
+				Name: name, Namespace: ns,
+				Spec: autoscalingv1.ScaleSpec{Replicas: *input.Scale},
 			}, metav1.UpdateOptions{})
 			updated = true
 		} else {
@@ -370,8 +370,8 @@ func (c *Controller) ResourcesScaleTool(ctx context.Context, _ *mcp.CallToolRequ
 	case "replicaset":
 		if input.Scale != nil {
 			scale, err = resolved.Client.AppsV1().ReplicaSets(ns).UpdateScale(runCtx, name, &autoscalingv1.Scale{
-				ObjectMeta: metav1.ObjectMeta{Name: name, Namespace: ns},
-				Spec:       autoscalingv1.ScaleSpec{Replicas: *input.Scale},
+				Name: name, Namespace: ns,
+				Spec: autoscalingv1.ScaleSpec{Replicas: *input.Scale},
 			}, metav1.UpdateOptions{})
 			updated = true
 		} else {

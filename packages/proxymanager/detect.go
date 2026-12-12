@@ -7,7 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"sort"
+	"slices"
 	"strings"
 	"time"
 
@@ -119,7 +119,7 @@ func DetectRuntime(ctx context.Context, db *gorm.DB) (*RuntimeStatus, error) {
 						Scope:  n.Scope,
 					})
 				}
-				sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
+				slices.SortFunc(out, func(a, b DockerNetworkInfo) int { return strings.Compare(a.Name, b.Name) })
 				st.DockerNetworks = out
 			}
 		}
@@ -166,7 +166,7 @@ func listHostIPs() []string {
 			out = append(out, s)
 		}
 	}
-	sort.Strings(out)
+	slices.Sort(out)
 	return out
 }
 

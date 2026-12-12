@@ -5,7 +5,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/google/uuid"
+	"uuid"
+
 	"gorm.io/gorm"
 )
 
@@ -31,6 +32,9 @@ const (
 	OptionKubernetesModuleEnabled   = "KUBERNETES_MODULE_ENABLED"
 	OptionProxymanagerModuleEnabled = "PROXYMANAGER_MODULE_ENABLED"
 	OptionBrewModuleEnabled         = "BREW_MODULE_ENABLED"
+	OptionCfZeroTrustModuleEnabled  = "CFZEROTRUST_MODULE_ENABLED"
+	OptionCfZeroTrustOrganization   = "CFZEROTRUST_ORGANIZATION"
+	OptionCfZeroTrustTargets        = "CFZEROTRUST_TARGETS"
 	// OptionModuleSidebarDefaultsSeeded marks that first-boot module defaults were applied.
 	OptionModuleSidebarDefaultsSeeded = "MODULE_SIDEBAR_DEFAULTS_SEEDED"
 
@@ -175,6 +179,13 @@ func EnsureModuleSidebarDefaults(db *gorm.DB) error {
 				return err
 			}
 		}
+		if _, found, err := GetOption(db, OptionCfZeroTrustModuleEnabled); err != nil {
+			return err
+		} else if !found {
+			if err := SetOptionBool(db, OptionCfZeroTrustModuleEnabled, false); err != nil {
+				return err
+			}
+		}
 		return nil
 	}
 
@@ -189,6 +200,7 @@ func EnsureModuleSidebarDefaults(db *gorm.DB) error {
 		OptionKubernetesModuleEnabled,
 		OptionProxymanagerModuleEnabled,
 		OptionBrewModuleEnabled,
+		OptionCfZeroTrustModuleEnabled,
 	}
 	for _, key := range keys {
 		if _, found, err := GetOption(db, key); err != nil {
@@ -197,8 +209,8 @@ func EnsureModuleSidebarDefaults(db *gorm.DB) error {
 			continue
 		}
 		value := legacyDefaultOn
-		// Brew stays opt-in even for upgrades (never auto-enable).
-		if key == OptionBrewModuleEnabled {
+		// Brew and Cloudflare Zero Trust stay opt-in even for upgrades.
+		if key == OptionBrewModuleEnabled || key == OptionCfZeroTrustModuleEnabled {
 			value = false
 		}
 		if err := SetOptionBool(db, key, value); err != nil {

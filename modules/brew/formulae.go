@@ -64,22 +64,22 @@ func homepageHost(homepage string) string {
 
 // FormulaDetail is the rich single-formula payload from formulae.brew.sh.
 type FormulaDetail struct {
-	Name                string   `json:"name"`
-	FullName            string   `json:"full_name"`
-	Tap                 string   `json:"tap"`
-	Desc                string   `json:"desc"`
-	Homepage            string   `json:"homepage"`
-	License             string   `json:"license"`
-	Aliases             []string `json:"aliases"`
-	Oldnames            []string `json:"oldnames"`
-	VersionedFormulae   []string `json:"versioned_formulae"`
-	Dependencies        []string `json:"dependencies"`
-	BuildDependencies   []string `json:"build_dependencies"`
-	Executables         []string `json:"executables"`
-	Revision            int      `json:"revision"`
-	Deprecated          bool     `json:"deprecated"`
-	Disabled            bool     `json:"disabled"`
-	Versions            struct {
+	Name              string   `json:"name"`
+	FullName          string   `json:"full_name"`
+	Tap               string   `json:"tap"`
+	Desc              string   `json:"desc"`
+	Homepage          string   `json:"homepage"`
+	License           string   `json:"license"`
+	Aliases           []string `json:"aliases"`
+	Oldnames          []string `json:"oldnames"`
+	VersionedFormulae []string `json:"versioned_formulae"`
+	Dependencies      []string `json:"dependencies"`
+	BuildDependencies []string `json:"build_dependencies"`
+	Executables       []string `json:"executables"`
+	Revision          int      `json:"revision"`
+	Deprecated        bool     `json:"deprecated"`
+	Disabled          bool     `json:"disabled"`
+	Versions          struct {
 		Stable string  `json:"stable"`
 		Head   *string `json:"head"`
 		Bottle bool    `json:"bottle"`
@@ -300,8 +300,8 @@ func fetchAnalytics(days int) ([]string, error) {
 		if name == "" {
 			continue
 		}
-		if i := strings.LastIndex(name, "/"); i >= 0 {
-			name = name[i+1:]
+		if _, after, ok := strings.CutLast(name, "/"); ok {
+			name = after
 		}
 		out = append(out, name)
 		if len(out) >= 100 {

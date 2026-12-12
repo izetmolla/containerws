@@ -62,18 +62,18 @@ func (cc *controller) respondComposeErr(c fiber.Ctx, res *composecli.Result) err
 }
 
 type stackRow struct {
-	ID              string `json:"id"`
-	Name            string `json:"name"`
-	EnvironmentID   string `json:"environment_id"`
-	Status          string `json:"status"`
-	Message         string `json:"message,omitempty"`
-	TemplateID      *int   `json:"template_id,omitempty"`
-	TemplateTitle   string `json:"template_title,omitempty"`
-	ContainerCount  int    `json:"container_count"`
-	RunningCount    int    `json:"running_count"`
-	CreatedAt       string `json:"created_at"`
-	UpdatedAt       string `json:"updated_at"`
-	ComposePreview  string `json:"compose_preview,omitempty"`
+	ID             string `json:"id"`
+	Name           string `json:"name"`
+	EnvironmentID  string `json:"environment_id"`
+	Status         string `json:"status"`
+	Message        string `json:"message,omitempty"`
+	TemplateID     *int   `json:"template_id,omitempty"`
+	TemplateTitle  string `json:"template_title,omitempty"`
+	ContainerCount int    `json:"container_count"`
+	RunningCount   int    `json:"running_count"`
+	CreatedAt      string `json:"created_at"`
+	UpdatedAt      string `json:"updated_at"`
+	ComposePreview string `json:"compose_preview,omitempty"`
 }
 
 type stackDetail struct {
@@ -491,20 +491,18 @@ func (cc *controller) loadStack(id string, env *models.DockerEnvironment) (*mode
 
 func (cc *controller) buildDetail(ctx context.Context, env *models.DockerEnvironment, stack *models.DockerStack) (*stackDetail, error) {
 	detail := &stackDetail{
-		stackRow: stackRow{
-			ID:            stack.ID,
-			Name:          stack.Name,
-			EnvironmentID: stack.EnvironmentID,
-			Status:        stack.Status,
-			Message:       stack.Message,
-			TemplateID:    stack.TemplateID,
-			TemplateTitle: stack.TemplateTitle,
-			CreatedAt:     stack.CreatedAt.Format(time.RFC3339),
-			UpdatedAt:     stack.UpdatedAt.Format(time.RFC3339),
-		},
-		ComposeYAML: stack.ComposeYAML,
-		EnvFile:     stack.EnvFile,
-		Containers:  []stackContainerRow{},
+		ID:            stack.ID,
+		Name:          stack.Name,
+		EnvironmentID: stack.EnvironmentID,
+		Status:        stack.Status,
+		Message:       stack.Message,
+		TemplateID:    stack.TemplateID,
+		TemplateTitle: stack.TemplateTitle,
+		CreatedAt:     stack.CreatedAt.Format(time.RFC3339),
+		UpdatedAt:     stack.UpdatedAt.Format(time.RFC3339),
+		ComposeYAML:   stack.ComposeYAML,
+		EnvFile:       stack.EnvFile,
+		Containers:    []stackContainerRow{},
 	}
 	cli, err := dockerclient.ClientFor(env)
 	if err != nil {

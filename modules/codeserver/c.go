@@ -79,7 +79,7 @@ func FolderQueryValue(folder string) string {
 	}
 	var b strings.Builder
 	b.Grow(len(folder))
-	for i := 0; i < len(folder); i++ {
+	for i := range len(folder) {
 		c := folder[i]
 		switch c {
 		case ' ', '"', '\'', '%', '?', '&', '#', '+':

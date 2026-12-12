@@ -210,7 +210,8 @@ func UniqueCopyPath(path string) (string, error) {
 	if _, err := os.Lstat(candidate); os.IsNotExist(err) {
 		return candidate, nil
 	}
-	for i := 2; i < 1000; i++ {
+	for n := range 998 {
+		i := n + 2
 		candidate = filepath.Join(dir, fmt.Sprintf("%s copy %d%s", name, i, ext))
 		if _, err := os.Lstat(candidate); os.IsNotExist(err) {
 			return candidate, nil
@@ -237,8 +238,7 @@ func MapFSError(err error) (int, string) {
 	if err == nil {
 		return 200, ""
 	}
-	var fe *fiber.Error
-	if errors.As(err, &fe) && fe != nil {
+	if fe, ok := errors.AsType[*fiber.Error](err); ok && fe != nil {
 		code := fe.Code
 		if code == 0 {
 			code = 400

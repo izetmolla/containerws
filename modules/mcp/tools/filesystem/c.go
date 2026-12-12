@@ -74,7 +74,7 @@ func LoadTools(server *mcp.Server, app *config.AppClients) {
 	}, controller.ZipPathsTool)
 
 	mcp.AddTool(server, &mcp.Tool{
-		Name: "unzip_path",
+		Name:        "unzip_path",
 		Description: "Extract a .zip archive to a destination directory (defaults to a sibling folder named after the zip).",
 	}, controller.UnzipPathTool)
 }

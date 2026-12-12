@@ -58,4 +58,3 @@ func clearStickyInstallOptions(db *gorm.DB, softwareName string) {
 		_ = models.SetOptionBool(db, models.OptionVNCSoftwarePresent, false)
 	}
 }
-

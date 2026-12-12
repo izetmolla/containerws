@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"syscall"
@@ -244,14 +245,13 @@ func parseWhoLine(line, username string) (SSHConnection, bool) {
 	}
 
 	// Remote host is usually the last "(…)" token.
-	if i := strings.LastIndex(line, "("); i >= 0 && strings.HasSuffix(line, ")") {
-		c.RemoteHost = strings.TrimSpace(line[i+1 : len(line)-1])
+	if _, after, ok := strings.CutLast(line, "("); ok && strings.HasSuffix(line, ")") {
+		c.RemoteHost = strings.TrimSpace(strings.TrimSuffix(after, ")"))
 		c.ViaSSH = c.RemoteHost != "" && c.RemoteHost != ":0" && c.RemoteHost != ":0.0"
 	}
 
 	// PID: last integer field that isn't part of a date.
-	for i := len(fields) - 1; i >= 2; i-- {
-		f := fields[i]
+	for _, f := range slices.Backward(fields[min(2, len(fields)):]) {
 		if strings.HasPrefix(f, "(") {
 			continue
 		}
@@ -371,15 +371,14 @@ func sessionsFromSSHD(username string) []SSHConnection {
 // Skips listener and privileged helper processes.
 func parseSSHDSessionArgs(args string) (user, tty string, ok bool) {
 	args = strings.TrimSpace(args)
-	var rest string
-	switch {
-	case strings.HasPrefix(args, "sshd-session:"):
-		rest = strings.TrimSpace(strings.TrimPrefix(args, "sshd-session:"))
-	case strings.HasPrefix(args, "sshd:"):
-		rest = strings.TrimSpace(strings.TrimPrefix(args, "sshd:"))
-	default:
+	rest, ok := strings.CutPrefix(args, "sshd-session:")
+	if !ok {
+		rest, ok = strings.CutPrefix(args, "sshd:")
+	}
+	if !ok {
 		return "", "", false
 	}
+	rest = strings.TrimSpace(rest)
 	// Listener: "/usr/sbin/sshd [listener]…"
 	if strings.HasPrefix(rest, "/") || strings.Contains(rest, "[listener]") {
 		return "", "", false
@@ -540,9 +539,8 @@ func sshInfoFromEnviron(pid int) ssEndpoint {
 	}
 	ep := ssEndpoint{}
 	for entry := range strings.SplitSeq(string(raw), "\x00") {
-		switch {
-		case strings.HasPrefix(entry, "SSH_CONNECTION="):
-			parts := strings.Fields(strings.TrimPrefix(entry, "SSH_CONNECTION="))
+		if rest, ok := strings.CutPrefix(entry, "SSH_CONNECTION="); ok {
+			parts := strings.Fields(rest)
 			// client_ip client_port server_ip server_port
 			if len(parts) >= 1 {
 				ep.remoteHost = parts[0]
@@ -556,8 +554,10 @@ func sshInfoFromEnviron(pid int) ssEndpoint {
 			if len(parts) >= 4 {
 				ep.localPort, _ = strconv.Atoi(parts[3])
 			}
-		case strings.HasPrefix(entry, "SSH_CLIENT=") && ep.remoteHost == "":
-			parts := strings.Fields(strings.TrimPrefix(entry, "SSH_CLIENT="))
+			continue
+		}
+		if rest, ok := strings.CutPrefix(entry, "SSH_CLIENT="); ok && ep.remoteHost == "" {
+			parts := strings.Fields(rest)
 			if len(parts) >= 1 {
 				ep.remoteHost = parts[0]
 			}
@@ -567,8 +567,10 @@ func sshInfoFromEnviron(pid int) ssEndpoint {
 			if len(parts) >= 3 {
 				ep.localPort, _ = strconv.Atoi(parts[2])
 			}
-		case strings.HasPrefix(entry, "SSH_TTY="):
-			ep.tty = normalizeTTY(strings.TrimPrefix(entry, "SSH_TTY="))
+			continue
+		}
+		if rest, ok := strings.CutPrefix(entry, "SSH_TTY="); ok {
+			ep.tty = normalizeTTY(rest)
 		}
 	}
 	return ep
@@ -758,11 +760,11 @@ func parentPID(pid int) int {
 	}
 	// /proc/pid/stat: pid (comm) state ppid ...
 	s := string(raw)
-	i := strings.LastIndex(s, ")")
-	if i < 0 || i+2 >= len(s) {
+	_, rest, ok := strings.CutLast(s, ")")
+	if !ok || rest == "" {
 		return 0
 	}
-	fields := strings.Fields(s[i+2:])
+	fields := strings.Fields(rest)
 	if len(fields) < 2 {
 		return 0
 	}
@@ -839,12 +841,10 @@ func looksTime(s string) bool {
 }
 
 func sortConnections(items []SSHConnection) {
-	for i := range items {
-		for j := i + 1; j < len(items); j++ {
-			if items[j].TTY < items[i].TTY ||
-				(items[j].TTY == items[i].TTY && items[j].PID < items[i].PID) {
-				items[i], items[j] = items[j], items[i]
-			}
+	slices.SortFunc(items, func(a, b SSHConnection) int {
+		if a.TTY != b.TTY {
+			return strings.Compare(a.TTY, b.TTY)
 		}
-	}
+		return a.PID - b.PID
+	})
 }

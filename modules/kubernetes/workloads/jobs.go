@@ -150,7 +150,7 @@ func (cc *controller) CreateJobAPI(c fiber.Ctx) error {
 	}
 
 	job := &batchv1.Job{
-		ObjectMeta: metav1.ObjectMeta{Name: name, Namespace: ns},
+		Name: name, Namespace: ns,
 		Spec: batchv1.JobSpec{
 			Completions:  body.Completions,
 			Parallelism:  body.Parallelism,
@@ -537,11 +537,9 @@ func (cc *controller) CreateCronJobAPI(c fiber.Ctx) error {
 	}
 	suspend := body.Suspend
 	cj := &batchv1.CronJob{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      name,
-			Namespace: ns,
-			Labels:    matchLabels,
-		},
+		Name:      name,
+		Namespace: ns,
+		Labels:    matchLabels,
 		Spec: batchv1.CronJobSpec{
 			Schedule: schedule,
 			Suspend:  &suspend,
@@ -641,21 +639,19 @@ func (cc *controller) TriggerCronJobAPI(c fiber.Ctx) error {
 		jobName = jobName[:63]
 	}
 	job := &batchv1.Job{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      jobName,
-			Namespace: ns,
-			Labels:    cj.Spec.JobTemplate.Labels,
-			Annotations: map[string]string{
-				"cronjob.kubernetes.io/instantiate": "manual",
-			},
-			OwnerReferences: []metav1.OwnerReference{{
-				APIVersion: "batch/v1",
-				Kind:       "CronJob",
-				Name:       cj.Name,
-				UID:        cj.UID,
-				Controller: boolPtr(true),
-			}},
+		Name:      jobName,
+		Namespace: ns,
+		Labels:    cj.Spec.JobTemplate.Labels,
+		Annotations: map[string]string{
+			"cronjob.kubernetes.io/instantiate": "manual",
 		},
+		OwnerReferences: []metav1.OwnerReference{{
+			APIVersion: "batch/v1",
+			Kind:       "CronJob",
+			Name:       cj.Name,
+			UID:        cj.UID,
+			Controller: new(true),
+		}},
 		Spec: cj.Spec.JobTemplate.Spec,
 	}
 	created, err := cli.BatchV1().Jobs(ns).Create(ctx, job, metav1.CreateOptions{})
@@ -671,5 +667,3 @@ func (cc *controller) TriggerCronJobAPI(c fiber.Ctx) error {
 		"message": "Job triggered from CronJob",
 	}))
 }
-
-func boolPtr(v bool) *bool { return &v }

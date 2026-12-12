@@ -44,62 +44,62 @@ func LoadTools(server *mcp.Server, app *config.AppClients) {
 	}, ctrl.EngineStatusTool)
 
 	mcp.AddTool(server, &mcp.Tool{
-		Name: "docker_environments_list",
+		Name:        "docker_environments_list",
 		Description: "List Docker environments configured in Container Workspace (local socket, TLS, SSH).",
 	}, ctrl.EnvironmentsListTool)
 
 	mcp.AddTool(server, &mcp.Tool{
-		Name: "docker_containers_list",
+		Name:        "docker_containers_list",
 		Description: "List Docker containers (all=true includes stopped). Optional name/label filters.",
 	}, ctrl.ContainersListTool)
 
 	mcp.AddTool(server, &mcp.Tool{
-		Name: "docker_containers_get",
+		Name:        "docker_containers_get",
 		Description: "Inspect a Docker container by id or name.",
 	}, ctrl.ContainersGetTool)
 
 	mcp.AddTool(server, &mcp.Tool{
-		Name: "docker_containers_logs",
+		Name:        "docker_containers_logs",
 		Description: "Fetch recent container logs (tail lines, optional timestamps/stderr).",
 	}, ctrl.ContainersLogsTool)
 
 	mcp.AddTool(server, &mcp.Tool{
-		Name: "docker_containers_start",
+		Name:        "docker_containers_start",
 		Description: "Start a stopped Docker container.",
 	}, ctrl.ContainersStartTool)
 
 	mcp.AddTool(server, &mcp.Tool{
-		Name: "docker_containers_stop",
+		Name:        "docker_containers_stop",
 		Description: "Stop a running Docker container (optional timeout seconds).",
 	}, ctrl.ContainersStopTool)
 
 	mcp.AddTool(server, &mcp.Tool{
-		Name: "docker_containers_restart",
+		Name:        "docker_containers_restart",
 		Description: "Restart a Docker container.",
 	}, ctrl.ContainersRestartTool)
 
 	mcp.AddTool(server, &mcp.Tool{
-		Name: "docker_containers_remove",
+		Name:        "docker_containers_remove",
 		Description: "Remove a Docker container. force=true to remove a running container; volumes=true removes anonymous volumes.",
 	}, ctrl.ContainersRemoveTool)
 
 	mcp.AddTool(server, &mcp.Tool{
-		Name: "docker_containers_run",
+		Name:        "docker_containers_run",
 		Description: "Create and start a container (image required). Optional name, command, env, ports, volumes, network, detach (default true).",
 	}, ctrl.ContainersRunTool)
 
 	mcp.AddTool(server, &mcp.Tool{
-		Name: "docker_images_list",
+		Name:        "docker_images_list",
 		Description: "List Docker images (optional dangling/reference filters).",
 	}, ctrl.ImagesListTool)
 
 	mcp.AddTool(server, &mcp.Tool{
-		Name: "docker_images_pull",
+		Name:        "docker_images_pull",
 		Description: "Pull a Docker image by reference (e.g. nginx:alpine).",
 	}, ctrl.ImagesPullTool)
 
 	mcp.AddTool(server, &mcp.Tool{
-		Name: "docker_images_remove",
+		Name:        "docker_images_remove",
 		Description: "Remove a Docker image by id or reference. force=true to ignore dependents.",
 	}, ctrl.ImagesRemoveTool)
 

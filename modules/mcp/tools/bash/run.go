@@ -101,14 +101,15 @@ func (c *Controller) BashTool(ctx context.Context, _ *mcp.CallToolRequest, input
 
 	exitCode := 0
 	if err != nil {
-		var ee *exec.ExitError
 		switch {
 		case timedOut:
 			exitCode = 124
-		case errors.As(err, &ee):
-			exitCode = ee.ExitCode()
 		default:
-			return nil, nil, fmt.Errorf("failed to run command: %w", err)
+			ee, ok := errors.AsType[*exec.ExitError](err)
+			if !ok {
+				return nil, nil, fmt.Errorf("failed to run command: %w", err)
+			}
+			exitCode = ee.ExitCode()
 		}
 	}
 	out.ExitCode = exitCode
@@ -143,7 +144,7 @@ func withBrewPATH(path string) string {
 			}
 		}
 	}
-	for _, p := range strings.Split(path, string(os.PathListSeparator)) {
+	for p := range strings.SplitSeq(path, string(os.PathListSeparator)) {
 		p = strings.TrimSpace(p)
 		if p == "" {
 			continue

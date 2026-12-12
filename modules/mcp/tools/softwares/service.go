@@ -16,15 +16,15 @@ type ServiceInput struct {
 }
 
 type ServiceOutput struct {
-	Listed     bool            `json:"listed"`
-	Success    bool            `json:"success"`
-	Message    string          `json:"message"`
-	ID         string          `json:"id,omitempty"`
-	Name       string          `json:"name,omitempty"`
-	Action     string          `json:"action,omitempty"`
-	CanControl bool            `json:"can_control"`
-	Status     *service.Status `json:"status,omitempty"`
-	Units      []string        `json:"units,omitempty"`
+	Listed     bool              `json:"listed"`
+	Success    bool              `json:"success"`
+	Message    string            `json:"message"`
+	ID         string            `json:"id,omitempty"`
+	Name       string            `json:"name,omitempty"`
+	Action     string            `json:"action,omitempty"`
+	CanControl bool              `json:"can_control"`
+	Status     *service.Status   `json:"status,omitempty"`
+	Units      []string          `json:"units,omitempty"`
 	Logs       []service.LogLine `json:"logs,omitempty"`
 }
 

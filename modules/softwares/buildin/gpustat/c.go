@@ -44,7 +44,6 @@ echo "==> gpustat removed"
 `) + "\n"
 }
 
-
 func Details() string {
 	return "Pretty NVIDIA GPU status for the shell: utilization, memory, temperature, and power via nvidia-smi. Best on hosts with NVIDIA drivers."
 }

@@ -17,24 +17,24 @@ const (
 )
 
 type HostPlan struct {
-	Hostname       string        `json:"hostname"`
-	OS             string        `json:"os"`
-	Kernel         string        `json:"kernel"`
-	Arch           string        `json:"arch"`
-	Platform       string        `json:"platform"`
-	Distro         string        `json:"distro"`
-	DistroID       string        `json:"distro_id"`
-	DistroVersion  string        `json:"distro_version"`
-	DeviceType     string        `json:"device_type"`
-	Virtualization string        `json:"virtualization"`
-	IsContainer    bool          `json:"is_container"`
-	IsVM           bool          `json:"is_vm"`
-	Family         PackageFamily `json:"package_family"`
-	PackageManager string        `json:"package_manager"`
-	Supported      bool          `json:"supported"`
-	Notes          []string      `json:"notes,omitempty"`
-	Packages       []string      `json:"packages"`
-	OptionalPackages []string    `json:"optional_packages"`
+	Hostname         string        `json:"hostname"`
+	OS               string        `json:"os"`
+	Kernel           string        `json:"kernel"`
+	Arch             string        `json:"arch"`
+	Platform         string        `json:"platform"`
+	Distro           string        `json:"distro"`
+	DistroID         string        `json:"distro_id"`
+	DistroVersion    string        `json:"distro_version"`
+	DeviceType       string        `json:"device_type"`
+	Virtualization   string        `json:"virtualization"`
+	IsContainer      bool          `json:"is_container"`
+	IsVM             bool          `json:"is_vm"`
+	Family           PackageFamily `json:"package_family"`
+	PackageManager   string        `json:"package_manager"`
+	Supported        bool          `json:"supported"`
+	Notes            []string      `json:"notes,omitempty"`
+	Packages         []string      `json:"packages"`
+	OptionalPackages []string      `json:"optional_packages"`
 }
 
 func DetectHost() HostPlan {
@@ -136,7 +136,7 @@ type StatusReport struct {
 func CheckStatus() StatusReport {
 	plan := DetectHost()
 	bins := map[string]bool{
-		"xrdp":     lookPath("xrdp") || fileExists("/usr/sbin/xrdp"),
+		"xrdp":        lookPath("xrdp") || fileExists("/usr/sbin/xrdp"),
 		"xrdp-sesman": lookPath("xrdp-sesman") || fileExists("/usr/sbin/xrdp-sesman"),
 	}
 	var missing []string

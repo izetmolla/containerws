@@ -89,21 +89,21 @@ type portMapping struct {
 }
 
 type containerRow struct {
-	ID         string            `json:"id"`
-	ShortID    string            `json:"short_id"`
-	Names      []string          `json:"names"`
-	Name       string            `json:"name"`
-	Image      string            `json:"image"`
-	ImageID    string            `json:"image_id"`
-	Command    string            `json:"command"`
-	Created    int64             `json:"created"`
-	State      string            `json:"state"`
-	Status     string            `json:"status"`
-	Ports      []portMapping     `json:"ports"`
-	Labels     map[string]string `json:"labels,omitempty"`
-	Stack      string            `json:"stack,omitempty"`
-	IPAddress  string            `json:"ip_address,omitempty"`
-	IPAddresses []string         `json:"ip_addresses,omitempty"`
+	ID          string            `json:"id"`
+	ShortID     string            `json:"short_id"`
+	Names       []string          `json:"names"`
+	Name        string            `json:"name"`
+	Image       string            `json:"image"`
+	ImageID     string            `json:"image_id"`
+	Command     string            `json:"command"`
+	Created     int64             `json:"created"`
+	State       string            `json:"state"`
+	Status      string            `json:"status"`
+	Ports       []portMapping     `json:"ports"`
+	Labels      map[string]string `json:"labels,omitempty"`
+	Stack       string            `json:"stack,omitempty"`
+	IPAddress   string            `json:"ip_address,omitempty"`
+	IPAddresses []string          `json:"ip_addresses,omitempty"`
 }
 
 func stackFromLabels(labels map[string]string) string {
@@ -478,9 +478,7 @@ func (cc *controller) createFromBody(ctx context.Context, cli *client.Client, bo
 			Name:              container.RestartPolicyMode(restartName),
 			MaximumRetryCount: body.RestartRetries,
 		},
-		Resources: container.Resources{
-			Devices: parseDevices(body.Devices),
-		},
+		Devices: parseDevices(body.Devices),
 	}
 	if strings.TrimSpace(body.LogDriver) != "" {
 		host.LogConfig = container.LogConfig{
@@ -907,8 +905,8 @@ func (cc *controller) TopAPI(c fiber.Ctx) error {
 	}
 	return r.Api(c, r.WithStatus(fiber.StatusOK), r.WithData(fiber.Map{
 		"data": fiber.Map{
-			"titles":     top.Titles,
-			"processes":  top.Processes,
+			"titles":    top.Titles,
+			"processes": top.Processes,
 		},
 	}))
 }

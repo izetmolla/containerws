@@ -12,9 +12,9 @@ import (
 
 // Plan describes Docker HostConfig networking pieces for the proxy container.
 type Plan struct {
-	ExposedPorts    nat.PortSet
-	PortBindings    nat.PortMap
-	NetworkMode     container.NetworkMode
+	ExposedPorts     nat.PortSet
+	PortBindings     nat.PortMap
+	NetworkMode      container.NetworkMode
 	NetworkingConfig *network.NetworkingConfig
 }
 

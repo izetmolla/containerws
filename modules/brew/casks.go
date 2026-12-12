@@ -17,22 +17,22 @@ const (
 
 // Cask is a Homebrew cask (desktop / GUI app) from formulae.brew.sh.
 type Cask struct {
-	Token     string   `json:"token"`
-	FullToken string   `json:"full_token"`
-	Tap       string   `json:"tap"`
-	Name      []string `json:"name"`
-	Desc      string   `json:"desc"`
-	Homepage  string   `json:"homepage"`
-	Version   string   `json:"version"`
-	Deprecated bool    `json:"deprecated"`
-	Disabled   bool    `json:"disabled"`
-	Category   string  `json:"category,omitempty"`
+	Token      string   `json:"token"`
+	FullToken  string   `json:"full_token"`
+	Tap        string   `json:"tap"`
+	Name       []string `json:"name"`
+	Desc       string   `json:"desc"`
+	Homepage   string   `json:"homepage"`
+	Version    string   `json:"version"`
+	Deprecated bool     `json:"deprecated"`
+	Disabled   bool     `json:"disabled"`
+	Category   string   `json:"category,omitempty"`
 }
 
 // CaskDetail is the rich single-cask payload.
 type CaskDetail struct {
 	Cask
-	URL string `json:"url"`
+	URL       string `json:"url"`
 	Analytics struct {
 		Install struct {
 			D30  map[string]int `json:"30d"`
@@ -180,7 +180,7 @@ func CaskExists(token string) bool {
 
 // CatalogEntry is a unified formula/cask row for browse + search.
 type CatalogEntry struct {
-	Kind        string   // formula | cask
+	Kind        string // formula | cask
 	Name        string
 	DisplayName string
 	FullName    string

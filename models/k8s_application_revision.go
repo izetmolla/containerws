@@ -4,7 +4,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/google/uuid"
+	"uuid"
+
 	"gorm.io/gorm"
 )
 
@@ -13,10 +14,10 @@ type K8sApplicationRevision struct {
 	ID            string `json:"id" gorm:"primaryKey;type:text"`
 	ApplicationID string `json:"application_id" gorm:"type:text;not null;index;index:idx_k8s_app_rev,priority:1"`
 
-	Version   int    `json:"version" gorm:"not null;index:idx_k8s_app_rev,priority:2"`
-	Name      string `json:"name" gorm:"size:255;not null"`
-	Namespace string `json:"namespace" gorm:"size:255;not null"`
-	YAML      string `json:"yaml" gorm:"type:text;not null"`
+	Version   int        `json:"version" gorm:"not null;index:idx_k8s_app_rev,priority:2"`
+	Name      string     `json:"name" gorm:"size:255;not null"`
+	Namespace string     `json:"namespace" gorm:"size:255;not null"`
+	YAML      string     `json:"yaml" gorm:"type:text;not null"`
 	Resources JSONBArray `json:"resources,omitempty" gorm:"type:text"`
 
 	// Source: create | save | apply | restore

@@ -184,8 +184,7 @@ func TestBuildSetupScriptUnsupported(t *testing.T) {
 	if err == nil {
 		t.Fatal("expected error")
 	}
-	var ue *UnsupportedError
-	if !errors.As(err, &ue) {
+	if _, ok := errors.AsType[*UnsupportedError](err); !ok {
 		t.Fatalf("want UnsupportedError, got %T: %v", err, err)
 	}
 }

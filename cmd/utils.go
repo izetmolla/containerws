@@ -110,7 +110,7 @@ func initViper(cmd *cobra.Command) (*viper.Viper, error) {
 	// Read in configuration
 	if err := v.ReadInConfig(); err != nil {
 
-		if errors.As(err, &viper.ConfigParseError{}) {
+		if _, ok := errors.AsType[viper.ConfigParseError](err); ok {
 			return nil, err
 		}
 		if viper.GetBool("start") {

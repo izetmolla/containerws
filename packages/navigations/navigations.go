@@ -37,6 +37,14 @@ func BuiltIn() []models.Navigation {
 					IsActive: true,
 				},
 				{
+					ID:       "builtin-cfzerotrust",
+					Title:    "Zero Trust",
+					To:       "/cfzerotrust",
+					Icon:     "Shield",
+					OrderNr:  4,
+					IsActive: true,
+				},
+				{
 					ID:       "builtin-users",
 					Title:    "Users",
 					To:       "/users",

@@ -14,11 +14,11 @@ import (
 type Environments struct {
 	mu sync.RWMutex
 
-	config          *Config
-	shellOverrides  map[string]string
-	instanceID      string
-	managedKeys     map[string]struct{}
-	hooks           Hooks
+	config         *Config
+	shellOverrides map[string]string
+	instanceID     string
+	managedKeys    map[string]struct{}
+	hooks          Hooks
 
 	lastWatcherEventID int64
 	lastRedisRevision  int64

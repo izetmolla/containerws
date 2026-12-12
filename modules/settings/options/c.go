@@ -2,7 +2,7 @@ package options
 
 import (
 	"errors"
-	"sort"
+	"slices"
 	"strings"
 	"time"
 
@@ -124,7 +124,7 @@ func (cc *controller) ListOptionsAPI(c fiber.Ctx) error {
 	for g := range groupsSet {
 		groups = append(groups, g)
 	}
-	sort.Strings(groups)
+	slices.Sort(groups)
 
 	return r.Api(c, r.WithStatus(fiber.StatusOK), r.WithData(fiber.Map{
 		"data":   out,

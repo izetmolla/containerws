@@ -42,14 +42,14 @@ func (c *Controller) HubDistrosTool(ctx context.Context, _ *mcp.CallToolRequest,
 }
 
 type ScaffoldHubInput struct {
-	Name          string   `json:"name" jsonschema:"required software package name"`
-	Details       string   `json:"details,omitempty"`
-	Category      string   `json:"category,omitempty"`
-	SubCategory   string   `json:"sub_category,omitempty"`
-	Tags          []string `json:"tags,omitempty"`
-	Icon          string   `json:"icon,omitempty"`
-	Image         string   `json:"image,omitempty" jsonschema:"optional logo URL (https or data URI)"`
-	Color         string   `json:"color,omitempty"`
+	Name           string   `json:"name" jsonschema:"required software package name"`
+	Details        string   `json:"details,omitempty"`
+	Category       string   `json:"category,omitempty"`
+	SubCategory    string   `json:"sub_category,omitempty"`
+	Tags           []string `json:"tags,omitempty"`
+	Icon           string   `json:"icon,omitempty"`
+	Image          string   `json:"image,omitempty" jsonschema:"optional logo URL (https or data URI)"`
+	Color          string   `json:"color,omitempty"`
 	Order          int      `json:"order,omitempty"`
 	ServiceUnits   []string `json:"service_units,omitempty"`
 	CanControl     *bool    `json:"can_control,omitempty" jsonschema:"true to expose Start/Stop/Restart"`
@@ -58,16 +58,16 @@ type ScaffoldHubInput struct {
 	RestartCommand string   `json:"restart_command,omitempty" jsonschema:"shell command to restart the service"`
 	StopCommand    string   `json:"stop_command,omitempty" jsonschema:"shell command to stop the service"`
 	Version        string   `json:"version,omitempty"`
-	AptPackage    string   `json:"apt_package,omitempty"`
-	DnfPackage    string   `json:"dnf_package,omitempty"`
-	ApkPackage    string   `json:"apk_package,omitempty"`
-	PacmanPackage string   `json:"pacman_package,omitempty"`
-	CustomScript  string   `json:"custom_script,omitempty" jsonschema:"optional bash run after successful install (post-setup)"`
-	OutputDir     string   `json:"output_dir" jsonschema:"required cws-packages repo root"`
-	HubImage      string   `json:"hub_image,omitempty" jsonschema:"default izetmolla/containerws"`
-	AlsoAny       *bool    `json:"also_any,omitempty" jsonschema:"also write {distro}/any/any/install.json (default true)"`
-	AlsoDefault   *bool    `json:"also_default,omitempty" jsonschema:"also write default/install.json (default true)"`
-	Overwrite     bool     `json:"overwrite,omitempty"`
+	AptPackage     string   `json:"apt_package,omitempty"`
+	DnfPackage     string   `json:"dnf_package,omitempty"`
+	ApkPackage     string   `json:"apk_package,omitempty"`
+	PacmanPackage  string   `json:"pacman_package,omitempty"`
+	CustomScript   string   `json:"custom_script,omitempty" jsonschema:"optional bash run after successful install (post-setup)"`
+	OutputDir      string   `json:"output_dir" jsonschema:"required cws-packages repo root"`
+	HubImage       string   `json:"hub_image,omitempty" jsonschema:"default izetmolla/containerws"`
+	AlsoAny        *bool    `json:"also_any,omitempty" jsonschema:"also write {distro}/any/any/install.json (default true)"`
+	AlsoDefault    *bool    `json:"also_default,omitempty" jsonschema:"also write default/install.json (default true)"`
+	Overwrite      bool     `json:"overwrite,omitempty"`
 }
 
 type ScaffoldHubOutput struct {
@@ -96,14 +96,14 @@ func (c *Controller) ScaffoldHubTool(ctx context.Context, _ *mcp.CallToolRequest
 	}
 
 	res, err := pkglib.Scaffold(pkglib.ScaffoldRequest{
-		Name:          name,
-		Details:       input.Details,
-		Category:      input.Category,
-		SubCategory:   input.SubCategory,
-		Tags:          input.Tags,
-		Icon:          input.Icon,
-		Image:         input.Image,
-		Color:         input.Color,
+		Name:           name,
+		Details:        input.Details,
+		Category:       input.Category,
+		SubCategory:    input.SubCategory,
+		Tags:           input.Tags,
+		Icon:           input.Icon,
+		Image:          input.Image,
+		Color:          input.Color,
 		Order:          input.Order,
 		ServiceUnits:   input.ServiceUnits,
 		CanControl:     input.CanControl,
@@ -112,17 +112,17 @@ func (c *Controller) ScaffoldHubTool(ctx context.Context, _ *mcp.CallToolRequest
 		RestartCommand: input.RestartCommand,
 		StopCommand:    input.StopCommand,
 		Version:        input.Version,
-		AptPackage:    input.AptPackage,
-		DnfPackage:    input.DnfPackage,
-		ApkPackage:    input.ApkPackage,
-		PacmanPackage: input.PacmanPackage,
-		CustomScript:  input.CustomScript,
-		OutputDir:     outDir,
-		Overwrite:     input.Overwrite,
-		FromHub:       true,
-		HubImage:      input.HubImage,
-		AlsoAny:       alsoAny,
-		AlsoDefault:   input.AlsoDefault,
+		AptPackage:     input.AptPackage,
+		DnfPackage:     input.DnfPackage,
+		ApkPackage:     input.ApkPackage,
+		PacmanPackage:  input.PacmanPackage,
+		CustomScript:   input.CustomScript,
+		OutputDir:      outDir,
+		Overwrite:      input.Overwrite,
+		FromHub:        true,
+		HubImage:       input.HubImage,
+		AlsoAny:        alsoAny,
+		AlsoDefault:    input.AlsoDefault,
 	})
 	if err != nil {
 		return nil, nil, err

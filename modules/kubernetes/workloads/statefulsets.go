@@ -162,11 +162,9 @@ func (cc *controller) CreateStatefulSetAPI(c fiber.Ctx) error {
 		_, getErr := cli.CoreV1().Services(ns).Get(ctx, serviceName, metav1.GetOptions{})
 		if apierrors.IsNotFound(getErr) {
 			_, err = cli.CoreV1().Services(ns).Create(ctx, &corev1.Service{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      serviceName,
-					Namespace: ns,
-					Labels:    matchLabels,
-				},
+				Name:      serviceName,
+				Namespace: ns,
+				Labels:    matchLabels,
 				Spec: corev1.ServiceSpec{
 					ClusterIP: corev1.ClusterIPNone,
 					Selector:  matchLabels,
@@ -186,11 +184,9 @@ func (cc *controller) CreateStatefulSetAPI(c fiber.Ctx) error {
 	}
 
 	sts := &appsv1.StatefulSet{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      name,
-			Namespace: ns,
-			Labels:    matchLabels,
-		},
+		Name:      name,
+		Namespace: ns,
+		Labels:    matchLabels,
 		Spec: appsv1.StatefulSetSpec{
 			ServiceName: serviceName,
 			Replicas:    &replicas,

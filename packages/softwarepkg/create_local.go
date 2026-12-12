@@ -111,17 +111,17 @@ func CreateLocal(ctx context.Context, db *gorm.DB, req CreateLocalRequest) (*Cre
 	meta.StartCommand, meta.RestartCommand, meta.StopCommand = meta.ResolveControlCommands()
 	latest := true
 	spec := InstallSpec{
-		Version:          version,
-		IsLatest:         &latest,
-		OS:               "linux",
-		DistroID:         firstNonEmpty(host.DistroID, target.DistroID),
-		DistroVersion:    host.DistroVersion,
-		Arch:             host.Arch,
-		PackageFamily:    target.PackageFamily,
-		InstallScript:    BuildInstallScript(target),
-		UninstallScript:  BuildUninstallScript(target),
-		UpgradeScript:    BuildUpgradeScript(target),
-		CustomScript:     strings.TrimSpace(req.CustomScript),
+		Version:         version,
+		IsLatest:        &latest,
+		OS:              "linux",
+		DistroID:        firstNonEmpty(host.DistroID, target.DistroID),
+		DistroVersion:   host.DistroVersion,
+		Arch:            host.Arch,
+		PackageFamily:   target.PackageFamily,
+		InstallScript:   BuildInstallScript(target),
+		UninstallScript: BuildUninstallScript(target),
+		UpgradeScript:   BuildUpgradeScript(target),
+		CustomScript:    strings.TrimSpace(req.CustomScript),
 	}
 
 	res := &CreateLocalResult{

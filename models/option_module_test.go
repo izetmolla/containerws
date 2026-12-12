@@ -46,6 +46,7 @@ func TestEnsureModuleSidebarDefaultsNewInstallOff(t *testing.T) {
 		OptionKubernetesModuleEnabled,
 		OptionProxymanagerModuleEnabled,
 		OptionBrewModuleEnabled,
+		OptionCfZeroTrustModuleEnabled,
 	} {
 		if ModuleEnabled(db, key) {
 			t.Fatalf("%s should be off on new install", key)
@@ -78,5 +79,8 @@ func TestEnsureModuleSidebarDefaultsLegacyKeepsOn(t *testing.T) {
 	}
 	if BrewModuleEnabled(db) {
 		t.Fatal("brew should stay off even for legacy upgrades")
+	}
+	if ModuleEnabled(db, OptionCfZeroTrustModuleEnabled) {
+		t.Fatal("cloudflare zero trust should stay off even for legacy upgrades")
 	}
 }

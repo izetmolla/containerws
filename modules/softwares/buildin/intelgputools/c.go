@@ -44,7 +44,6 @@ echo "==> intel-gpu-tools removed"
 `) + "\n"
 }
 
-
 func Details() string {
 	return "Intel GPU utilities including intel_gpu_top for live engine utilization, frequency, and power on i915/Xe graphics. Best paired with an Intel GPU."
 }

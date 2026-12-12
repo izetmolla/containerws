@@ -8,8 +8,9 @@ import (
 	"sync"
 	"time"
 
+	"uuid"
+
 	"github.com/gofiber/fiber/v3"
-	"github.com/google/uuid"
 	"github.com/izetmolla/containerws/models"
 	"github.com/izetmolla/containerws/modules/softwares/service"
 	"github.com/izetmolla/containerws/packages/softwaresync"

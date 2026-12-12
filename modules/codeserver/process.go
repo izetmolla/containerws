@@ -113,11 +113,11 @@ func StopProcess(s *models.CodeserverSession) error {
 
 // StartOptions configures a serve-web launch.
 type StartOptions struct {
-	Folder  string
-	Host    string
-	Port    int
+	Folder    string
+	Host      string
+	Port      int
 	LinuxUser string
-	Token   string // "", "none", "auto", or secret
+	Token     string // "", "none", "auto", or secret
 }
 
 // StartResult is the outcome of a successful serve-web start.
