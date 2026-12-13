@@ -60,12 +60,44 @@ func privileged(name string, args ...string) *exec.Cmd {
 func RestartDaemon() error {
 	cmd := privileged("systemctl", "restart", "warp-svc")
 	out, err := cmd.CombinedOutput()
+	if err == nil {
+		return nil
+	}
+	if startErr := startWarpDaemon(); startErr == nil {
+		return nil
+	}
+	msg := strings.TrimSpace(string(out))
+	if msg == "" {
+		return err
+	}
+	return fmt.Errorf("%s: %w", msg, err)
+}
+
+func startWarpDaemon() error {
+	if exec.Command("pgrep", "-x", "warp-svc").Run() == nil {
+		return nil
+	}
+	_ = os.MkdirAll("/var/lib/cloudflare-warp", 0o755)
+	_ = os.MkdirAll("/run/cloudflare-warp", 0o755)
+	_ = os.MkdirAll("/var/log/cloudflare-warp", 0o755)
+	logFile, err := os.OpenFile("/var/log/cloudflare-warp/warp-svc.log", os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644)
 	if err != nil {
-		msg := strings.TrimSpace(string(out))
-		if msg == "" {
-			return err
-		}
-		return fmt.Errorf("%s: %w", msg, err)
+		return err
+	}
+	cmd := privileged("/usr/bin/warp-svc")
+	cmd.Stdout = logFile
+	cmd.Stderr = logFile
+	if err := cmd.Start(); err != nil {
+		_ = logFile.Close()
+		return err
+	}
+	go func() {
+		_ = cmd.Wait()
+		_ = logFile.Close()
+	}()
+	time.Sleep(time.Second)
+	if exec.Command("pgrep", "-x", "warp-svc").Run() != nil {
+		return fmt.Errorf("warp-svc failed to start")
 	}
 	return nil
 }

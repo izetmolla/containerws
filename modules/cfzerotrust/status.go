@@ -65,8 +65,10 @@ func CollectStatus(db *gorm.DB) Status {
 }
 
 func daemonActive() bool {
-	cmd := exec.Command("systemctl", "is-active", "--quiet", "warp-svc")
-	return cmd.Run() == nil
+	if exec.Command("systemctl", "is-active", "--quiet", "warp-svc").Run() == nil {
+		return true
+	}
+	return exec.Command("pgrep", "-x", "warp-svc").Run() == nil
 }
 
 func tunAvailable() bool {

@@ -91,6 +91,21 @@ func installClient() error {
 	}
 }
 
+const startWarpSvcScript = `
+start_warp_svc() {
+  if systemctl enable --now warp-svc >/dev/null 2>&1; then
+    return 0
+  fi
+  if pgrep -x warp-svc >/dev/null 2>&1; then
+    return 0
+  fi
+  mkdir -p /var/lib/cloudflare-warp /run/cloudflare-warp /var/log/cloudflare-warp
+  nohup /usr/bin/warp-svc >/var/log/cloudflare-warp/warp-svc.log 2>&1 &
+  sleep 1
+  pgrep -x warp-svc >/dev/null 2>&1
+}
+`
+
 func installAPT() error {
 	codename := osRelease("VERSION_CODENAME")
 	if codename == "" {
@@ -98,7 +113,19 @@ func installAPT() error {
 	}
 	script := fmt.Sprintf(`
 set -euo pipefail
+%s
 export DEBIAN_FRONTEND=noninteractive
+echo "Installing APT prerequisites"
+apt-get update --assume-yes
+apt-get install --assume-yes ca-certificates curl gnupg
+if ! command -v curl >/dev/null 2>&1; then
+  echo "curl is required to download the Cloudflare package signing key"
+  exit 1
+fi
+if ! command -v gpg >/dev/null 2>&1; then
+  echo "gpg is required to import the Cloudflare package signing key (install gnupg)"
+  exit 1
+fi
 install -d -m 0755 /usr/share/keyrings
 curl -fsSL https://pkg.cloudflareclient.com/pubkey.gpg | gpg --yes --dearmor --output /usr/share/keyrings/cloudflare-warp-archive-keyring.gpg
 write_list() {
@@ -121,14 +148,23 @@ if apt-cache show cloudflare-mesh >/dev/null 2>&1; then
 else
   apt-get install --assume-yes cloudflare-warp
 fi
-systemctl enable --now warp-svc || true
-`, codename)
+start_warp_svc
+`, startWarpSvcScript, codename)
 	return runLogged("bash", "-lc", script)
 }
 
 func installDNF() error {
-	script := `
+	script := fmt.Sprintf(`
 set -euo pipefail
+%s
+if ! command -v curl >/dev/null 2>&1; then
+  echo "Installing DNF prerequisites"
+  dnf install -y curl ca-certificates
+fi
+if ! command -v curl >/dev/null 2>&1; then
+  echo "curl is required to download the Cloudflare package repository"
+  exit 1
+fi
 repo_file="$(mktemp)"
 curl -fsSL https://pkg.cloudflareclient.com/cloudflare-warp-ascii.repo --output "$repo_file"
 install -m 0644 "$repo_file" /etc/yum.repos.d/cloudflare-warp.repo
@@ -138,8 +174,8 @@ if dnf -q list --available cloudflare-mesh >/dev/null 2>&1; then
 else
   dnf install -y cloudflare-warp
 fi
-systemctl enable --now warp-svc || true
-`
+start_warp_svc
+`, startWarpSvcScript)
 	return runLogged("bash", "-lc", script)
 }
 
