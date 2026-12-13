@@ -117,6 +117,7 @@ func packagesFor(family PackageFamily, distroID, version string) (required, opti
 			"iproute2", "novnc", "openssl", "python3", "python3-numpy",
 			"tigervnc-standalone-server", "tigervnc-common", "websockify",
 			"xfce4", "xfce4-terminal", "xfonts-base", "x11-xserver-utils",
+			"x11-utils", "wmctrl",
 		}
 		optional = []string{"xfce4-goodies", "tigervnc-tools"}
 		notes = debianVersionNotes(distroID, version)
@@ -128,7 +129,7 @@ func packagesFor(family PackageFamily, distroID, version string) (required, opti
 			"xorg-x11-xauth", "xorg-x11-server-utils", "dejavu-sans-fonts",
 			"xfce4-session", "xfce4-panel", "xfce4-settings", "xfce4-terminal",
 			"xfce4-appfinder", "xfwm4", "xfdesktop", "Thunar",
-			"curl", "openssl",
+			"curl", "openssl", "wmctrl",
 		}
 		optional = []string{
 			"xfce4-whiskermenu-plugin", "xfce4-screenshooter", "mousepad",
@@ -141,7 +142,7 @@ func packagesFor(family PackageFamily, distroID, version string) (required, opti
 	case FamilyArch:
 		required = []string{
 			"tigervnc", "novnc", "websockify", "xfce4", "xfce4-terminal",
-			"dbus", "curl", "openssl", "ttf-dejavu",
+			"dbus", "curl", "openssl", "ttf-dejavu", "wmctrl", "xorg-xdpyinfo",
 		}
 		notes = append(notes, "Arch packages come from community/extra; ensure mirrors are up to date")
 	default:

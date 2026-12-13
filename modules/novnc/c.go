@@ -55,8 +55,7 @@ func (cc *Controller) GetVNCView(ctx fiber.Ctx) error {
 		return cc.handleSessionError(ctx, err)
 	}
 	cc.rememberSessionCookie(ctx, session.ID)
-	target := withAccessToken(session.ClientURL(), extractAccessToken(ctx))
-	return ctx.Redirect().Status(fiber.StatusFound).To(target)
+	return ctx.Redirect().Status(fiber.StatusFound).To(session.ClientURL())
 }
 
 // Proxy reverse-proxies /novnc/* to the caller's active VncSession upstream.
@@ -75,6 +74,10 @@ func (cc *Controller) Proxy(ctx fiber.Ctx) error {
 	// so the credential dialog is never shown for reverse-proxied sessions.
 	if isMandatoryJSON(reqPath) {
 		return cc.serveMandatoryJSON(ctx, session)
+	}
+
+	if isDisplayTune(reqPath) {
+		return cc.tuneDisplay(ctx, session)
 	}
 
 	if ctx.IsWebSocket() {
@@ -187,7 +190,7 @@ func (cc *Controller) handleSessionError(ctx fiber.Ctx, err error) error {
 		if ctx.IsWebSocket() {
 			return fiber.NewError(fiber.StatusUnauthorized, "unauthorized")
 		}
-		redirect := "/sign-in?redirectUrl=" + url.QueryEscape(ctx.OriginalURL())
+		redirect := "/sign-in?redirectUrl=" + url.QueryEscape(stripAccessTokenQuery(ctx.OriginalURL()))
 		return ctx.Redirect().Status(fiber.StatusFound).To(redirect)
 	case errors.Is(err, errNoSession),
 		errors.Is(err, errNoProfile),
@@ -338,7 +341,7 @@ func (cc *Controller) proxyVncHTML(ctx fiber.Ctx, session *models.VncSession, up
 }
 
 func injectPanelNoVNCChrome(htmlBody []byte, hideCredentials bool) []byte {
-	snippet := `
+	snippet := panelNoVNCChrome + `
 <script>
 (function () {
   document.documentElement.classList.add("cws-novnc-panel");
@@ -353,6 +356,7 @@ func injectPanelNoVNCChrome(htmlBody []byte, hideCredentials bool) []byte {
   #noVNC_setting_password,
   label[for="noVNC_setting_password"] { display: none !important; }
 </style>
+` + panelNoVNCChrome + `
 <script>
 (function () {
   document.documentElement.classList.add("cws-novnc-panel");
@@ -474,6 +478,10 @@ func isVncHTML(p string) bool {
 	default:
 		return false
 	}
+}
+
+func isDisplayTune(p string) bool {
+	return pathOnly(p) == "/display"
 }
 
 // rfbPassword returns the VNC/RFB password TigerVNC accepts (first 8 bytes).

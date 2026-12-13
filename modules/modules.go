@@ -54,7 +54,7 @@ func SetupRoutes(app *fiber.App, appClients *config.AppClients) {
 			"/api",
 			"/mcp",
 			"/static",
-			"/novnc", // dual-auth inside novnc (JWT ?access_token= or session cookie)
+			"/novnc", // dual-auth inside novnc (WEB session cookie or Bearer JWT)
 			"/codeserver",
 			"/sign-in",
 			"/register",

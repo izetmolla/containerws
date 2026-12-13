@@ -1,22 +1,13 @@
 import ApiService from "@/lib/network"
-import useAuthorizationStore, {
-  getCurrentTokens,
-} from "@/store/authorization"
 
 export const USERS_FETCH_KEY = "userspage"
 export const USERS_LIST_BASE = "/users/list"
 export const USERS_SINGLE_BASE = "/users/single"
 
-function currentAccessToken(): string {
-  return getCurrentTokens(useAuthorizationStore.getState())?.access_token ?? ""
-}
-
-/** Build /novnc/vnc.html URL; session_id + access_token are embedded for WS upgrades. */
-export function novncClientURL(sessionId: string, accessToken?: string): string {
+/** Build /novnc/vnc.html URL. Auth uses the panel session cookie, not a JWT query. */
+export function novncClientURL(sessionId: string): string {
   const id = sessionId.trim()
-  const token = (accessToken ?? currentAccessToken()).trim()
   const wsQuery = new URLSearchParams({ session_id: id })
-  if (token) wsQuery.set("access_token", token)
 
   const q = new URLSearchParams({
     session_id: id,
@@ -34,16 +25,13 @@ export function novncClientURL(sessionId: string, accessToken?: string): string 
     bell: "on",
     logging: "warn",
   })
-  if (token) q.set("access_token", token)
   return `/novnc/vnc.html?${q.toString()}`
 }
 
-/** Inject the current JWT so /novnc works even without a WEB session cookie. */
+/** Drop access_token from /novnc URLs so request headers stay small. */
 export function withNovncAuth(url: string): string {
   const raw = stringsTrim(url)
   if (!raw) return raw
-  const token = currentAccessToken()
-  if (!token) return raw
 
   try {
     const base =
@@ -52,12 +40,12 @@ export function withNovncAuth(url: string): string {
     if (!parsed.pathname.startsWith("/novnc")) {
       return raw
     }
-    parsed.searchParams.set("access_token", token)
+    parsed.searchParams.delete("access_token")
 
     const pathParam = parsed.searchParams.get("path")
     if (pathParam) {
       const ws = new URL(pathParam, "http://novnc.local")
-      ws.searchParams.set("access_token", token)
+      ws.searchParams.delete("access_token")
       const q = ws.searchParams.toString()
       parsed.searchParams.set(
         "path",
@@ -75,7 +63,7 @@ function stringsTrim(s: string) {
   return s.trim()
 }
 
-/** Open noVNC in a new tab with panel JWT attached. */
+/** Open noVNC in a new tab using the panel session cookie. */
 export function openNovnc(url: string) {
   const target = withNovncAuth(url) || "/novnc"
   window.open(target, "_blank", "noopener,noreferrer")

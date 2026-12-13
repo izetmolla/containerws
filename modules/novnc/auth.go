@@ -1,7 +1,6 @@
 package novnc
 
 import (
-	"net/url"
 	"strings"
 
 	"github.com/gofiber/fiber/v3"
@@ -10,19 +9,26 @@ import (
 )
 
 // panelAuthCookie carries the panel JWT for subsequent /novnc asset + WS
-// requests. Browsers do not forward ?access_token= from vnc.html onto relative
-// /novnc/app/* fetches, so the first authenticated response sets this cookie.
+// requests after a Bearer-authenticated first request. Browser sessions use
+// the WEB session cookie instead of putting the JWT in the URL.
 const panelAuthCookie = "cws_novnc_auth"
 
 // resolvePanelUser returns the authenticated panel user for /novnc requests.
 //
 // Accepts either:
-//   - Bearer JWT / ?access_token= / Referer ?access_token= / Path=/novnc cookie
 //   - WEB session cookie (cnf.id) from a full browser sign-in
+//   - Bearer JWT / Path=/novnc cookie
+//
+// Query and Referer access_token values are ignored so VNC URLs stay small
+// enough for production proxy request headers.
 func (cc *Controller) resolvePanelUser(ctx fiber.Ctx) (*goauth.AuthData, error) {
 	auth := cc.app.Authorization()
 	if auth == nil {
 		return nil, errUnauthorized
+	}
+
+	if data, err := auth.GetAuthDataWEB(ctx, ctx.Context()); err == nil && data.UserID != "" {
+		return &data, nil
 	}
 
 	if raw := extractAccessToken(ctx); raw != "" {
@@ -30,10 +36,6 @@ func (cc *Controller) resolvePanelUser(ctx fiber.Ctx) (*goauth.AuthData, error) 
 			cc.rememberPanelAuth(ctx, raw)
 			return data, nil
 		}
-	}
-
-	if data, err := auth.GetAuthDataWEB(ctx, ctx.Context()); err == nil && data.UserID != "" {
-		return &data, nil
 	}
 
 	return nil, errUnauthorized
@@ -46,28 +48,10 @@ func extractAccessToken(ctx fiber.Ctx) string {
 			return strings.TrimSpace(auth[len(prefix):])
 		}
 	}
-	if t := strings.TrimSpace(ctx.Query("access_token")); t != "" {
-		return t
-	}
-	if t := accessTokenFromReferer(string(ctx.Request().Header.Referer())); t != "" {
-		return t
-	}
 	if t := strings.TrimSpace(ctx.Cookies(panelAuthCookie)); t != "" {
 		return t
 	}
 	return ""
-}
-
-func accessTokenFromReferer(referer string) string {
-	referer = strings.TrimSpace(referer)
-	if referer == "" {
-		return ""
-	}
-	u, err := url.Parse(referer)
-	if err != nil {
-		return ""
-	}
-	return strings.TrimSpace(u.Query().Get("access_token"))
 }
 
 func (cc *Controller) rememberPanelAuth(ctx fiber.Ctx, token string) {
@@ -176,31 +160,4 @@ func stripAccessTokenQuery(requestURI string) string {
 		return pathPart
 	}
 	return pathPart + "?" + strings.Join(kept, "&")
-}
-
-// withAccessToken appends access_token to a relative /novnc client URL and to the
-// websockify path query so redirects from /novnc keep JWT auth for the first paint.
-func withAccessToken(clientURL, token string) string {
-	token = strings.TrimSpace(token)
-	if token == "" || strings.TrimSpace(clientURL) == "" {
-		return clientURL
-	}
-	u, err := url.Parse(clientURL)
-	if err != nil {
-		return clientURL
-	}
-	q := u.Query()
-	q.Set("access_token", token)
-	if pathParam := q.Get("path"); pathParam != "" {
-		ws, err := url.Parse(pathParam)
-		if err == nil {
-			wsQ := ws.Query()
-			wsQ.Set("access_token", token)
-			ws.RawQuery = wsQ.Encode()
-			// path is a relative websockify?... value, not a full URL.
-			q.Set("path", strings.TrimPrefix(ws.String(), "/"))
-		}
-	}
-	u.RawQuery = q.Encode()
-	return u.String()
 }

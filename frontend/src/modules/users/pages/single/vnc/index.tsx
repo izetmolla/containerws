@@ -1488,7 +1488,7 @@ export default function UserVncPage() {
           <OptionGroup title="Viewport">
             <Field
               label="Resize mode"
-              hint="How the desktop adapts to the browser window"
+              hint="Remote resize fits the browser and renders extra pixels for a sharper desktop"
             >
               <ReactSelect<SelectOption, false>
                 size="sm"

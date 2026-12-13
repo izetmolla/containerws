@@ -159,11 +159,20 @@ cat > "$WRAPPER" <<EOF
 #!/bin/bash
 set -e
 export HOME="\${HOME:-/root}"
+if [ -r "\$HOME/.config/containerws/display.env" ]; then
+  # shellcheck disable=SC1091
+  . "\$HOME/.config/containerws/display.env"
+fi
+SCALE="\${CWS_CHROME_SCALE:-1}"
 exec "${APP_BIN}" \\
   --no-sandbox \\
   --disable-gpu-sandbox \\
   --disable-dev-shm-usage \\
   --user-data-dir="\${HOME}/.config/cws-chrome" \\
+  --start-maximized \\
+  --window-position=0,0 \\
+  --high-dpi-support=1 \\
+  --force-device-scale-factor="\${SCALE}" \\
   "\$@"
 EOF
 chmod 755 "$WRAPPER"

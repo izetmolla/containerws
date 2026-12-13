@@ -44,6 +44,23 @@ func TestStopUserSessionRequiresUsername(t *testing.T) {
 	}
 }
 
+func TestTuneDesktopRequiresUsername(t *testing.T) {
+	t.Parallel()
+	if err := TuneDesktop("", 144, 1.5); err == nil {
+		t.Fatal("expected username error")
+	}
+}
+
+func TestFitWindowsScriptTargetsOverflow(t *testing.T) {
+	t.Parallel()
+	if !strings.Contains(fitWindowsScript, "maximized_horz") {
+		t.Fatal("fit helper should re-maximize windows that overflow the screen")
+	}
+	if !strings.Contains(fitWindowsScript, "wmctrl") {
+		t.Fatal("fit helper should use wmctrl")
+	}
+}
+
 func TestWriteUserVncPasswordValidation(t *testing.T) {
 	t.Parallel()
 	if err := WriteUserVncPassword("", "secret"); err == nil {

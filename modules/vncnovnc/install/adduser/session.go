@@ -147,6 +147,11 @@ func StartUserSession(opts StartOptions) (*StartResult, error) {
 	_ = upsertAssignment(assignment)
 	_ = saveDisplayFile(username, display)
 
+	_ = EnsureDesktopDisplayHelpers()
+	if dpiN, convErr := strconv.Atoi(dpi); convErr == nil {
+		_ = TuneDesktop(username, dpiN, float64(dpiN)/96)
+	}
+
 	bindAddr := server.BindAddress
 	if bindAddr == "" {
 		bindAddr = BindHost
@@ -531,7 +536,7 @@ rm -f /tmp/.X%d-lock /tmp/.X11-unix/X%d
 runuser -u %s -- env HOME="$HOME_DIR" USER=%s "$VNC_BIN" :%d \
   -rfbport %d \
   -geometry %s -depth %s -dpi %s -localhost %s %s %s %s \
-  -FrameRate %s -CompareFB %d -SecurityTypes %s \
+  -FrameRate %s -CompareFB %d -SecurityTypes %s -UseBlacklist=0 \
   -xstartup "$HOME_DIR/.config/tigervnc/xstartup"
 `, shellQuote(username), shellQuote(username), shellQuote(username), display,
 			display, display,

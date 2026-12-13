@@ -294,6 +294,7 @@ runuser -u "$UNAME" -- env HOME="$HOME_DIR" USER="$UNAME" "$VNC_BIN" ":${DISPLAY
   -FrameRate "${FRAMERATE}" \
   -CompareFB 0 \
   -SecurityTypes VncAuth \
+  -UseBlacklist=0 \
   -xstartup "$HOME_DIR/.config/tigervnc/xstartup"
 EOF
 chmod +x /usr/local/bin/containerws-vnc-user-start

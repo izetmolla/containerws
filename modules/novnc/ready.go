@@ -113,10 +113,18 @@ func gateProfile(session *models.VncSession) (username string, err error) {
 	return username, nil
 }
 
+func desktopPortsLive(session *models.VncSession) bool {
+	if session == nil || session.VncPort <= 0 || session.NoVncPort <= 0 {
+		return false
+	}
+	// websockify can stay up after Xtigervnc crashes; both ports must answer.
+	return adduser.IsLocalPortListening(session.VncPort) && adduser.IsLocalPortListening(session.NoVncPort)
+}
+
 // ensureDesktopRunning verifies the per-user TigerVNC/noVNC listeners are up.
 // If the profile is complete but stopped, it starts the desktop once.
 func ensureDesktopRunning(db *gorm.DB, session *models.VncSession, username string) error {
-	if adduser.IsSessionLive(username, session.VncPort, session.NoVncPort) {
+	if desktopPortsLive(session) {
 		return nil
 	}
 
@@ -147,7 +155,7 @@ func ensureDesktopRunning(db *gorm.DB, session *models.VncSession, username stri
 		session.NoVncPort = started.NoVncPort
 	}
 
-	if !adduser.IsSessionLive(username, session.VncPort, session.NoVncPort) {
+	if !desktopPortsLive(session) {
 		return &sessionGateError{
 			kind:        errDesktopStopped,
 			title:       "VNC desktop is not running",

@@ -15,6 +15,7 @@ import {
   Download,
   LayoutGrid,
   List,
+  Loader2,
   Search,
   Trash2,
   X,
@@ -60,6 +61,8 @@ export function SoftwareCatalog({
   onFiltersChange,
   onOpen,
   onUpdate,
+  onUpdateAll,
+  updateAllBusy,
   onBulkAction,
   bulkBusy,
   onServiceAction,
@@ -79,6 +82,8 @@ export function SoftwareCatalog({
   onFiltersChange: (patch: Partial<SoftwareCatalogFilters>) => void
   onOpen: (s: SoftwareListItem) => void
   onUpdate: (s: SoftwareListItem) => void
+  onUpdateAll?: () => void
+  updateAllBusy?: boolean
   onBulkAction?: (
     action: "install" | "update" | "uninstall",
     items: SoftwareListItem[]
@@ -298,6 +303,21 @@ export function SoftwareCatalog({
               Updates ({updateCount})
             </Button>
           )}
+
+          {updateCount > 0 && onUpdateAll ? (
+            <Button
+              className="bg-amber-500 text-black hover:bg-amber-400"
+              disabled={Boolean(updateAllBusy || bulkBusy)}
+              onClick={onUpdateAll}
+            >
+              {updateAllBusy ? (
+                <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
+              ) : (
+                <ArrowUpCircle className="mr-1.5 h-4 w-4" />
+              )}
+              Update All
+            </Button>
+          ) : null}
         </div>
       </div>
 

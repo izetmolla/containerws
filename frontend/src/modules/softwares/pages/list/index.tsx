@@ -26,6 +26,7 @@ import {
   getSoftwareQueue,
   getSoftwaresList,
   importRemoteSoftware,
+  isBrewManaged,
   SOFTWARES_FETCH_KEY,
   type SoftwareListItem,
   type SoftwareQueueAction,
@@ -262,6 +263,63 @@ export default function SoftwaresListPage() {
     return map
   }, [queueItems])
 
+  const updateAllMutation = useMutation({
+    mutationFn: async () => {
+      const targets: SoftwareListItem[] = []
+      let page = 1
+      let totalPages = 1
+      do {
+        const res = await getSoftwaresList({
+          page,
+          limit: 100,
+          status: "update_available",
+          source: catalogFilters.source,
+          sort: "name",
+        })
+        for (const item of res.data ?? []) {
+          if (!item.has_update || item.uninstalled || item.is_remote) continue
+          if (isBrewManaged(item)) continue
+          if (queueBusyById.has(item.id)) continue
+          targets.push(item)
+        }
+        totalPages =
+          res.pagination?.total_pages || res.pagination?.pageCount || 1
+        page += 1
+      } while (page <= totalPages)
+
+      if (targets.length === 0) {
+        throw new Error("No software updates to queue")
+      }
+      return enqueueSoftwareActions(
+        "update",
+        targets.map((item) => item.id)
+      )
+    },
+    onSuccess: (res) => {
+      const n = res.data?.queued ?? 0
+      toast.success(
+        res.message ||
+          `Queued ${n} update${n === 1 ? "" : "s"} — running one by one`,
+        {
+          action: {
+            label: "View queue",
+            onClick: () => navigate("/softwares/installing"),
+          },
+        }
+      )
+      void queryClient.invalidateQueries({
+        queryKey: [SOFTWARES_FETCH_KEY, "list"],
+      })
+      void queryClient.invalidateQueries({
+        queryKey: [SOFTWARES_FETCH_KEY, "queue"],
+      })
+      navigate("/softwares/installing")
+    },
+    onError: (err) => {
+      toast.error(getRequestErrorMessage(err, "Could not queue updates"))
+    },
+  })
+
   const openSoftware = (item: SoftwareListItem) => {
     openMutation.mutate(item)
   }
@@ -359,10 +417,12 @@ export default function SoftwaresListPage() {
         onFiltersChange={onFiltersChange}
         onOpen={openSoftware}
         onUpdate={openSoftware}
+        onUpdateAll={() => updateAllMutation.mutate()}
+        updateAllBusy={updateAllMutation.isPending}
         onBulkAction={(action, selected) =>
           bulkMutation.mutate({ action, items: selected })
         }
-        bulkBusy={bulkMutation.isPending}
+        bulkBusy={bulkMutation.isPending || updateAllMutation.isPending}
         onServiceAction={(id, action) =>
           serviceMutation.mutate({ id, action })
         }
