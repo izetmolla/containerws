@@ -35,38 +35,22 @@ import UI from "./app/ui.js";
   if (window.__cwsNoVNCHD) return;
   window.__cwsNoVNCHD = true;
 
-  function pixelRatio() {
-    var raw = window.devicePixelRatio || 1;
-    // 1x screens still get a light supersample so text stays smooth after fit.
-    return Math.min(2, Math.max(raw, 1.5));
-  }
-
   function even(n) {
     n = Math.round(n);
     if (n < 2) return 2;
     return n % 2 === 0 ? n : n - 1;
   }
 
-  var hdReady = false;
-
+  // Match the browser viewport at normal desktop density. Enlarging the
+  // framebuffer and DPI made panel text huge and pushed the dock off screen.
   function physicalSize(cssW, cssH) {
-    var scale = hdReady ? pixelRatio() : 1;
-    var w = even(cssW * scale);
-    var h = even(cssH * scale);
-    var maxW = 3840;
-    var maxH = 2160;
-    if (w > maxW || h > maxH) {
-      var fit = Math.min(maxW / w, maxH / h);
-      w = even(w * fit);
-      h = even(h * fit);
-      scale = cssW > 0 ? w / cssW : scale;
-    }
-    if (w < 640) w = 640;
-    if (h < 480) h = 480;
-    var dpi = Math.round(96 * (cssW > 0 ? w / cssW : scale));
-    if (dpi < 96) dpi = 96;
-    if (dpi > 192) dpi = 192;
-    return { w: w, h: h, dpi: dpi, scale: dpi / 96 };
+    var w = even(cssW);
+    var h = even(cssH);
+    if (w < 960) w = 960;
+    if (h < 600) h = 600;
+    if (w > 1920) w = 1920;
+    if (h > 1200) h = 1200;
+    return { w: w, h: h, dpi: 96, scale: 1 };
   }
 
   function displayURL() {
@@ -91,12 +75,6 @@ import UI from "./app/ui.js";
           dpi: phys.dpi,
           scale: phys.scale
         })
-      }).then(function (res) {
-        if (res && res.ok && !hdReady) {
-          hdReady = true;
-          lastTune = "";
-          if (window.UI && UI.rfb) UI.rfb._requestRemoteResize();
-        }
       }).catch(function () {});
     } catch (e) {}
   }
@@ -119,10 +97,10 @@ import UI from "./app/ui.js";
       }
       if (pending) return;
       var now = Date.now();
-      if (now - last < 120) {
+      if (now - last < 350) {
         clearTimeout(this._cwsResizeTimer);
         var self = this;
-        this._cwsResizeTimer = setTimeout(function () { self._requestRemoteResize(); }, 120 - (now - last));
+        this._cwsResizeTimer = setTimeout(function () { self._requestRemoteResize(); }, 350 - (now - last));
         return;
       }
       var box = this._screen.getBoundingClientRect();

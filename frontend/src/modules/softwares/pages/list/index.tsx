@@ -267,8 +267,7 @@ export default function SoftwaresListPage() {
     mutationFn: async () => {
       const targets: SoftwareListItem[] = []
       let page = 1
-      let totalPages = 0
-      do {
+      for (;;) {
         const res = await getSoftwaresList({
           page,
           limit: 100,
@@ -282,10 +281,11 @@ export default function SoftwaresListPage() {
           if (queueBusyById.has(item.id)) continue
           targets.push(item)
         }
-        totalPages =
+        const totalPages =
           res.pagination?.total_pages || res.pagination?.pageCount || 1
+        if (page >= totalPages) break
         page += 1
-      } while (page <= totalPages)
+      }
 
       if (targets.length === 0) {
         throw new Error("No software updates to queue")

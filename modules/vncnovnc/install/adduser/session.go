@@ -466,11 +466,23 @@ export FREETYPE_PROPERTIES="truetype:interpreter-version=40"
 [ -r "$HOME/.Xresources" ] && xrdb "$HOME/.Xresources"
 (
   sleep 2
+  if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
+    for pid in $(pgrep -x xfce4-session || true); do
+      DBUS_SESSION_BUS_ADDRESS="$(tr '\0' '\n' < "/proc/${pid}/environ" | awk -F= '/^DBUS_SESSION_BUS_ADDRESS=/{print substr($0, index($0, "=") + 1); exit}')"
+      export DBUS_SESSION_BUS_ADDRESS
+      break
+    done
+  fi
+  # Raw DPI. XFCE 4.20 ignores a dpi*1024 value and then calculates ~500 DPI.
+  xfconf-query -c xsettings -p /Xft/DPI -n -t int -s 96 2>/dev/null || true
+  xfconf-query -c xsettings -p /Gtk/FontName -n -t string -s "Sans 10" 2>/dev/null || true
+  xfconf-query -c xsettings -p /Gtk/MonospaceFontName -n -t string -s "Monospace 10" 2>/dev/null || true
   xfconf-query -c xsettings -p /Xft/Antialias -n -t int -s 1 2>/dev/null || true
   xfconf-query -c xfwm4 -p /general/use_compositing -n -t bool -s false 2>/dev/null || true
   xfconf-query -c xfce4-power-manager -p /xfce4-power-manager/dpms-enabled -s false 2>/dev/null || true
   xfconf-query -c xfce4-screensaver -p /saver/enabled -s false 2>/dev/null || true
   /usr/local/bin/containerws-set-wallpaper %s 2>/dev/null || true
+  /usr/local/bin/containerws-vnc-fit-windows 2>/dev/null || true
 ) >/dev/null 2>&1 &
 if [ "$#" -gt 0 ]; then
   exec "$@"

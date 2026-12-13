@@ -29,15 +29,10 @@ func (cc *Controller) tuneDisplay(ctx fiber.Ctx, session *models.VncSession) err
 
 	var body displayTuneBody
 	_ = ctx.Bind().Body(&body)
-	dpi := body.DPI
-	if dpi <= 0 && body.Width > 0 {
-		// Fall back to a density derived from a 96 DPI CSS layout.
-		dpi = 144
-	}
-	scale := body.Scale
-	if scale <= 0 && dpi > 0 {
-		scale = float64(dpi) / 96
-	}
+	// Keep a normal desktop density. Higher DPI made the VNC panel text
+	// larger than the taskbar and pushed the dock below the screen.
+	dpi := 96
+	scale := 1.0
 	if err := adduser.TuneDesktop(username, dpi, scale); err != nil {
 		return fiber.NewError(fiber.StatusBadGateway, err.Error())
 	}

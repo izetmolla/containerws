@@ -109,7 +109,7 @@ func TestInjectPanelNoVNCChromeAddsHDViewer(t *testing.T) {
 	for _, want := range []string{
 		"cws-novnc-hd",
 		"border-radius: 0",
-		"devicePixelRatio",
+		"dpi: 96",
 		"scaleViewport = true",
 		"/display",
 		"noVNC_credentials_dlg",

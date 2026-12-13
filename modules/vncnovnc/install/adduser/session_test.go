@@ -59,6 +59,12 @@ func TestFitWindowsScriptTargetsOverflow(t *testing.T) {
 	if !strings.Contains(fitWindowsScript, "wmctrl") {
 		t.Fatal("fit helper should use wmctrl")
 	}
+	if !strings.Contains(fitWindowsScript, "panel_offscreen") {
+		t.Fatal("fit helper should repair a panel that left the screen")
+	}
+	if !strings.Contains(fitWindowsScript, `index($0, "=") + 1`) {
+		t.Fatal("fit helper should read the session bus address")
+	}
 }
 
 func TestWriteUserVncPasswordValidation(t *testing.T) {
