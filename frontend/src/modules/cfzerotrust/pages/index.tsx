@@ -394,7 +394,8 @@ export default function CfZeroTrustPage() {
                 After login, connect the client. Private CIDRs become reachable
                 only when Zero Trust has a tunnel/mesh route for that range and
                 the device profile Split Tunnels send it through WARP.{" "}
-                {status?.notes?.subnets}
+                {status?.notes?.subnets} The local LAN address stays reachable
+                while connected.
               </p>
             </div>
             <div className="flex gap-2">

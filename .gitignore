@@ -11,3 +11,4 @@ dist/
 .pnpm-store/
 node_modules/
 .cursor/
+.gotmp/

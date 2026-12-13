@@ -104,7 +104,10 @@ func startWarpDaemon() error {
 
 func Connect() error {
 	_, err := warpCLITimeout(20*time.Second, "connect")
-	return err
+	if err != nil {
+		return err
+	}
+	return EnsureLANAccess()
 }
 
 func Disconnect() error {

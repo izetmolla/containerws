@@ -17,6 +17,7 @@ func NewController(app *config.AppClients) *controller {
 // SetupRoutesAPI mounts /api/cfzerotrust/*.
 func SetupRoutesAPI(router fiber.Router, appClients *config.AppClients) {
 	cc := NewController(appClients)
+	StartLANAccessKeeper()
 	api := router.Group("/cfzerotrust")
 	api.Get("/status", cc.GetStatusAPI)
 	api.Post("/install", cc.PostInstallAPI)

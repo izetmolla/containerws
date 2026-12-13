@@ -1,6 +1,26 @@
 package cfzerotrust
 
-import "testing"
+import (
+	"net"
+	"testing"
+)
+
+func TestLANCIDRAndSkipInterface(t *testing.T) {
+	_, ipnet, err := net.ParseCIDR("192.168.200.20/24")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ipnet.IP = net.ParseIP("192.168.200.20")
+	if got := lanCIDR(ipnet); got != "192.168.200.0/24" {
+		t.Fatalf("lanCIDR = %q", got)
+	}
+	if !skipLANInterface("CloudflareWARP", net.FlagUp) {
+		t.Fatal("expected WARP interface to be skipped")
+	}
+	if skipLANInterface("eth0", net.FlagUp) {
+		t.Fatal("expected eth0 to be kept")
+	}
+}
 
 func TestNormalizeTeamName(t *testing.T) {
 	got, err := NormalizeTeamName("https://Acme.cloudflareaccess.com/")

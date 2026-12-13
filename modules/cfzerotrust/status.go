@@ -60,6 +60,7 @@ func CollectStatus(db *gorm.DB) Status {
 			"login":   "Identity enrollment uses Cloudflare Access. Open the login URL, sign in, then paste the com.cloudflare.warp:// token if the CLI does not pick it up automatically.",
 			"subnets": "Allowed private CIDRs come from Zero Trust tunnel routes and the device profile Split Tunnels list. Add those CIDRs here to probe them after the client connects.",
 			"tun":     "The client needs /dev/net/tun. Containers must run with NET_ADMIN and the TUN device.",
+			"lan":     "While connected, the local LAN IP stays reachable so the app can still be opened from outside on that address.",
 		},
 	}
 }
