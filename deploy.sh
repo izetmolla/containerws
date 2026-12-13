@@ -17,6 +17,7 @@
 # Usage:
 #   ./deploy.sh
 #   ./deploy.sh ubuntu 24.10
+#   ./deploy.sh --latest           # only ubuntu-26.04 + :latest
 #   ./deploy.sh --platform linux/arm64
 #   ./deploy.sh --no-push          # host arch only, load locally
 #   ./deploy.sh --multithread      # parallel builds (one worker per CPU)
@@ -42,6 +43,7 @@ BUILDER="${BUILDER:-containerws-deploy}"
 DRY_RUN=false
 DO_PUSH=true
 LIST_ONLY=false
+LATEST_ONLY=false
 MULTITHREAD=false
 # JOBS from env enables parallel mode when set to a positive integer.
 JOBS="${JOBS:-0}"
@@ -65,6 +67,7 @@ Options:
   --dry-run              Print commands only
   --no-push              Build host arch only and load locally (no registry push)
   --list                 List discovered images and exit
+  --latest               Build and push only ${LATEST_OS}-${LATEST_VERSION} and :latest
   --platform <list>      Override platforms (default: ${DEFAULT_PLATFORMS})
   --multithread          Build version dirs in parallel (uses all CPUs)
   --multithreat          Alias for --multithread
@@ -89,6 +92,7 @@ Env:
 Examples:
   $(basename "$0")                              # all OS → push amd64+arm64
   $(basename "$0") ubuntu 24.10                 # one OS tag, both arches
+  $(basename "$0") --latest                     # ubuntu-26.04 + :latest only
   $(basename "$0") --platform linux/arm64       # arm64 only
   $(basename "$0") --no-push                    # local host-arch build
   $(basename "$0") --multithread                # parallel builds across all CPUs
@@ -143,6 +147,7 @@ while [[ $# -gt 0 ]]; do
       shift
       ;;
     --list) LIST_ONLY=true; shift ;;
+    --latest) LATEST_ONLY=true; shift ;;
     --platform)
       [[ $# -ge 2 ]] || die "--platform requires a value"
       PLATFORMS="$2"
@@ -179,6 +184,18 @@ done
 
 if [[ "${MULTITHREAD}" == true && "${JOBS}" -le 0 ]]; then
   JOBS="$(cpu_count)"
+fi
+
+# --latest: only the canonical image that also receives :latest.
+if [[ "${LATEST_ONLY}" == true ]]; then
+  if [[ -n "${FILTER_OS}" && "${FILTER_OS}" != "${LATEST_OS}" ]]; then
+    die "--latest only builds ${LATEST_OS}-${LATEST_VERSION} (got os ${FILTER_OS})"
+  fi
+  if [[ -n "${FILTER_VERSION}" && "${FILTER_VERSION}" != "${LATEST_VERSION}" ]]; then
+    die "--latest only builds ${LATEST_OS}-${LATEST_VERSION} (got version ${FILTER_VERSION})"
+  fi
+  FILTER_OS="${LATEST_OS}"
+  FILTER_VERSION="${LATEST_VERSION}"
 fi
 
 # Multi-arch images must be pushed (cannot docker load a manifest list)
@@ -432,6 +449,10 @@ deploy_version_dir() {
   while IFS= read -r -d '' dockerfile; do
     [[ "$(basename "${dockerfile}")" == "Dockerfile.app" ]] && continue
     [[ "$(basename "${dockerfile}")" == *.dockerignore ]] && continue
+    # --latest publishes only the base image that receives :latest.
+    if [[ "${LATEST_ONLY}" == true && "$(basename "${dockerfile}")" != "Dockerfile" ]]; then
+      continue
+    fi
     deploy_dockerfile "${dockerfile}"
   done < <(list_dockerfiles "${dir}")
 }
@@ -489,6 +510,9 @@ main() {
   fi
   if [[ -n "${FILTER_OS}" ]]; then
     log "filter:      ${FILTER_OS}${FILTER_VERSION:+/${FILTER_VERSION}}"
+  fi
+  if [[ "${LATEST_ONLY}" == true ]]; then
+    log "latest only: ${IMAGE_REPO}:${LATEST_OS}-${LATEST_VERSION} + $(latest_tag)"
   fi
 
   if [[ "${LIST_ONLY}" != true ]]; then

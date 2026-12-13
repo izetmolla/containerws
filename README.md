@@ -426,6 +426,9 @@ docker buildx build --platform linux/amd64,linux/arm64 \
 # One OS tag (example)
 ./deploy.sh ubuntu 26.04 --no-push
 
+# Canonical :latest (ubuntu-26.04) — build and push that image only
+./deploy.sh --latest
+
 # Or raw buildx
 docker buildx build --platform linux/amd64 \
   -f docker/ubuntu/26.04/Dockerfile \
