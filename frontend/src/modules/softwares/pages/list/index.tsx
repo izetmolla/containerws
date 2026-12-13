@@ -267,7 +267,7 @@ export default function SoftwaresListPage() {
     mutationFn: async () => {
       const targets: SoftwareListItem[] = []
       let page = 1
-      let totalPages = 1
+      let totalPages = 0
       do {
         const res = await getSoftwaresList({
           page,

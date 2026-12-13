@@ -87,7 +87,10 @@ export default function BrewInstalledPage() {
     enabled: Boolean(status?.binary_present),
   })
 
-  const items = installedQuery.data?.data?.items ?? []
+  const items = useMemo(
+    () => installedQuery.data?.data?.items ?? [],
+    [installedQuery.data?.data?.items]
+  )
 
   const filtered = useMemo(() => {
     const q = deferredSearch.trim().toLowerCase()
