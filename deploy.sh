@@ -23,6 +23,9 @@
 #   ./deploy.sh --multithread      # parallel builds (one worker per CPU)
 #   ./deploy.sh --dry-run
 #   ./deploy.sh --list
+#   ./deploy.sh --github-release           # bump patch, tag, GoReleaser, GitHub Release
+#   ./deploy.sh --github-release minor
+#   ./deploy.sh --github-release v0.2.0
 
 set -euo pipefail
 
@@ -45,6 +48,13 @@ DO_PUSH=true
 LIST_ONLY=false
 LATEST_ONLY=false
 MULTITHREAD=false
+GITHUB_RELEASE=false
+RELEASE_BUMP="patch"
+RELEASE_BUMP_SET=false
+RELEASE_YES=false
+SKIP_BREW=false
+SNAPSHOT=false
+DOCKER_ONLY_FLAG=false
 # JOBS from env enables parallel mode when set to a positive integer.
 JOBS="${JOBS:-0}"
 FILTER_OS=""
@@ -65,13 +75,20 @@ OS builds import: ${BINOPT_IMAGE}
 
 Options:
   --dry-run              Print commands only
-  --no-push              Build host arch only and load locally (no registry push)
+  --no-push              Docker: build host arch and load locally. With --github-release: publish the release, leave the git tag unpushed
   --list                 List discovered images and exit
   --latest               Build and push only ${LATEST_OS}-${LATEST_VERSION} and :latest
   --platform <list>      Override platforms (default: ${DEFAULT_PLATFORMS})
   --multithread          Build version dirs in parallel (uses all CPUs)
   --multithreat          Alias for --multithread
   --jobs <N>             Max parallel builds (implies --multithread; default: nproc)
+  --github-release [bump]
+                         Default: bump patch, create the tag, build binaries
+                         with GoReleaser, publish the GitHub Release, and push
+                         the branch and tag. bump: patch | minor | major | vX.Y.Z
+  --yes                  Skip the release confirmation prompt
+  --skip-brew            With --github-release, publish the GitHub Release only
+  --snapshot             With --github-release, build dist/ and skip publishing
   -h, --help             Show this help
 
 Arguments:
@@ -98,6 +115,10 @@ Examples:
   $(basename "$0") --multithread                # parallel builds across all CPUs
   $(basename "$0") --jobs 4                     # at most 4 concurrent builds
   $(basename "$0") --dry-run
+  $(basename "$0") --github-release              # patch bump, publish, and push
+  $(basename "$0") --github-release minor
+  $(basename "$0") --github-release v0.2.0
+  $(basename "$0") --github-release --dry-run    # print the next tag only
 EOF
 }
 
@@ -146,16 +167,18 @@ while [[ $# -gt 0 ]]; do
       fi
       shift
       ;;
-    --list) LIST_ONLY=true; shift ;;
-    --latest) LATEST_ONLY=true; shift ;;
+    --list) LIST_ONLY=true; DOCKER_ONLY_FLAG=true; shift ;;
+    --latest) LATEST_ONLY=true; DOCKER_ONLY_FLAG=true; shift ;;
     --platform)
       [[ $# -ge 2 ]] || die "--platform requires a value"
       PLATFORMS="$2"
       EXTRA_ARGS+=(--platform "$2")
+      DOCKER_ONLY_FLAG=true
       shift 2
       ;;
     --multithread|--multithreat)
       MULTITHREAD=true
+      DOCKER_ONLY_FLAG=true
       shift
       ;;
     --jobs)
@@ -163,17 +186,38 @@ while [[ $# -gt 0 ]]; do
       [[ "$2" =~ ^[1-9][0-9]*$ ]] || die "--jobs must be a positive integer"
       JOBS="$2"
       MULTITHREAD=true
+      DOCKER_ONLY_FLAG=true
       shift 2
       ;;
+    --github-release)
+      GITHUB_RELEASE=true
+      shift
+      if [[ $# -gt 0 && "$1" =~ ^(major|minor|patch|v[0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+        RELEASE_BUMP="$1"
+        RELEASE_BUMP_SET=true
+        shift
+      fi
+      ;;
+    --yes|-y) RELEASE_YES=true; shift ;;
+    --skip-brew) SKIP_BREW=true; shift ;;
+    --snapshot) SNAPSHOT=true; shift ;;
     -h|--help) usage; exit 0 ;;
     -*)
       die "unknown option: $1"
       ;;
     *)
+      if [[ "${GITHUB_RELEASE}" == true && "$1" =~ ^(major|minor|patch|v[0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+        RELEASE_BUMP="$1"
+        RELEASE_BUMP_SET=true
+        shift
+        continue
+      fi
       if [[ -z "${FILTER_OS}" ]]; then
         FILTER_OS="$1"
+        DOCKER_ONLY_FLAG=true
       elif [[ -z "${FILTER_VERSION}" ]]; then
         FILTER_VERSION="$1"
+        DOCKER_ONLY_FLAG=true
       else
         die "unexpected argument: $1"
       fi
@@ -187,7 +231,7 @@ if [[ "${MULTITHREAD}" == true && "${JOBS}" -le 0 ]]; then
 fi
 
 # --latest: only the canonical image that also receives :latest.
-if [[ "${LATEST_ONLY}" == true ]]; then
+if [[ "${GITHUB_RELEASE}" != true && "${LATEST_ONLY}" == true ]]; then
   if [[ -n "${FILTER_OS}" && "${FILTER_OS}" != "${LATEST_OS}" ]]; then
     die "--latest only builds ${LATEST_OS}-${LATEST_VERSION} (got os ${FILTER_OS})"
   fi
@@ -199,7 +243,7 @@ if [[ "${LATEST_ONLY}" == true ]]; then
 fi
 
 # Multi-arch images must be pushed (cannot docker load a manifest list)
-if is_multi_platform && [[ "${DO_PUSH}" != true ]]; then
+if [[ "${GITHUB_RELEASE}" != true ]] && is_multi_platform && [[ "${DO_PUSH}" != true ]]; then
   die "multi-platform builds require push (omit --no-push, or use --platform $(host_platform))"
 fi
 
@@ -496,6 +540,85 @@ deploy_parallel() {
   fi
 }
 
+github_release() {
+  local script="${ROOT}/scripts/release-local.sh"
+  local next current
+  local -a args=()
+
+  [[ -x "${script}" || -f "${script}" ]] || die "release script not found: ${script}"
+
+  if [[ "${DOCKER_ONLY_FLAG}" == true ]]; then
+    die "--github-release publishes binaries; do not combine it with Docker image options"
+  fi
+
+  # Default invocation bumps patch and pushes the release tag.
+  if [[ "${RELEASE_BUMP_SET}" != true ]]; then
+    RELEASE_BUMP="patch"
+  fi
+
+  if [[ "${RELEASE_BUMP}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+    next="${RELEASE_BUMP}"
+  else
+    next="$("${ROOT}/scripts/bump-version.sh" "${RELEASE_BUMP}")"
+  fi
+  current="$(git -C "${ROOT}" describe --tags --abbrev=0 --match='v*' 2>/dev/null || echo 'v0.0.0')"
+
+  log "github release"
+  log "  current: ${current}"
+  log "  next:    ${next}"
+  log "  bump:    ${RELEASE_BUMP}"
+  log "  push:    ${DO_PUSH}"
+  log "  publish: $([[ "${SNAPSHOT}" == true ]] && echo 'snapshot only' || echo 'GitHub Release')"
+
+  if [[ "${DRY_RUN}" == true ]]; then
+    log "dry-run: no tag, no GoReleaser publish"
+    local -a preview=("${script}" "${RELEASE_BUMP}")
+    [[ "${RELEASE_YES}" == true ]] && preview+=(--yes)
+    [[ "${DO_PUSH}" != true ]] && preview+=(--no-push)
+    [[ "${SKIP_BREW}" == true ]] && preview+=(--skip-brew)
+    [[ "${SNAPSHOT}" == true ]] && preview+=(--snapshot)
+    printf '+'
+    printf ' %q' "${preview[@]}"
+    printf '\n'
+    if [[ "${DO_PUSH}" == true && "${SNAPSHOT}" != true ]]; then
+      printf '+ git push origin HEAD\n'
+      printf '+ git push origin refs/tags/%q\n' "${next}"
+    fi
+    return 0
+  fi
+
+  command -v goreleaser >/dev/null 2>&1 || die "goreleaser not found in PATH"
+  command -v go >/dev/null 2>&1 || die "go not found in PATH"
+  command -v pnpm >/dev/null 2>&1 || die "pnpm not found in PATH"
+
+  args=("${RELEASE_BUMP}")
+  [[ "${RELEASE_YES}" == true ]] && args+=(--yes)
+  [[ "${DO_PUSH}" != true ]] && args+=(--no-push)
+  [[ "${SKIP_BREW}" == true ]] && args+=(--skip-brew)
+  [[ "${SNAPSHOT}" == true ]] && args+=(--snapshot)
+
+  log "running ${script#"${ROOT}"/} ${args[*]}"
+  bash "${script}" "${args[@]}"
+
+  if [[ "${SNAPSHOT}" == true || "${DO_PUSH}" != true ]]; then
+    return 0
+  fi
+
+  local tag branch
+  tag="$(git -C "${ROOT}" describe --tags --abbrev=0 --match='v*')"
+  branch="$(git -C "${ROOT}" rev-parse --abbrev-ref HEAD)"
+  log "pushing ${branch} and tag ${tag}"
+  if [[ "${branch}" == "HEAD" ]]; then
+    git -C "${ROOT}" push origin "refs/tags/${tag}"
+  else
+    git -C "${ROOT}" push origin "${branch}"
+    git -C "${ROOT}" push origin "refs/tags/${tag}"
+  fi
+  git -C "${ROOT}" ls-remote --exit-code --tags origin "refs/tags/${tag}" >/dev/null \
+    || die "tag ${tag} was not pushed to origin"
+  log "pushed ${tag}"
+}
+
 main() {
   local dir count=0
   local -a dirs=()
@@ -543,5 +666,10 @@ main() {
     log "done (${count} version dir(s))"
   fi
 }
+
+if [[ "${GITHUB_RELEASE}" == true ]]; then
+  github_release
+  exit 0
+fi
 
 main
