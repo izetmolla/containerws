@@ -34,6 +34,7 @@ import {
   saveCfZeroTrustTargets,
   startCfZeroTrustEnroll,
   startCfZeroTrustInstall,
+  type IncludeSubnet,
   type ProbeResult,
   type ProbeTarget,
 } from "./api"
@@ -170,7 +171,12 @@ export default function CfZeroTrustPage() {
 
   const loginURL = status?.enroll?.login_url || ""
   const targets = status?.targets || []
+  const includeSubnets = status?.include_subnets || []
   const installing = Boolean(status?.install?.running || installMutation.isPending)
+
+  const refreshIncludes = () => {
+    void query.refetch()
+  }
 
   const statusBadge = useMemo(() => {
     if (!status?.installed) return <Badge variant="outline">Not installed</Badge>
@@ -426,6 +432,56 @@ export default function CfZeroTrustPage() {
               {status.client_status}
             </pre>
           ) : null}
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p className="text-sm font-medium">Included subnets</p>
+                <p className="text-xs text-muted-foreground">
+                  CIDRs from the Cloudflare Zero Trust split-tunnel include
+                  list.
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={query.isRefetching}
+                onClick={refreshIncludes}
+              >
+                {query.isRefetching ? (
+                  <Loader2 className="size-3.5 animate-spin" />
+                ) : (
+                  <RefreshCw className="size-3.5" />
+                )}
+                Refresh
+              </Button>
+            </div>
+            {includeSubnets.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                No included subnets reported by the Cloudflare client.
+              </p>
+            ) : (
+              <div className="space-y-2">
+                {includeSubnets.map((subnet: IncludeSubnet) => (
+                  <div
+                    key={subnet.address}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border bg-card px-3 py-2"
+                  >
+                    <div>
+                      <p className="text-sm font-medium">
+                        {subnet.description || subnet.address}
+                      </p>
+                      {subnet.description ? (
+                        <p className="text-xs text-muted-foreground font-mono">
+                          {subnet.address}
+                        </p>
+                      ) : null}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
           {status?.routes?.length ? (
             <div className="space-y-2">
               <p className="text-sm font-medium">WARP routes</p>

@@ -25,9 +25,10 @@ type Status struct {
 	Package       string            `json:"package,omitempty"`
 	Install       map[string]any    `json:"install"`
 	Enroll        map[string]any    `json:"enroll"`
-	Targets       []ProbeTarget     `json:"targets"`
-	Routes        []string          `json:"routes"`
-	Notes         map[string]string `json:"notes"`
+	Targets        []ProbeTarget     `json:"targets"`
+	IncludeSubnets []IncludeSubnet   `json:"include_subnets"`
+	Routes         []string          `json:"routes"`
+	Notes          map[string]string `json:"notes"`
 }
 
 func CollectStatus(db *gorm.DB) Status {
@@ -54,8 +55,9 @@ func CollectStatus(db *gorm.DB) Status {
 		Package:       installedPackage(),
 		Install:       InstallStatus(),
 		Enroll:        EnrollStatus(),
-		Targets:       LoadTargets(db),
-		Routes:        warpRoutes(),
+		Targets:        LoadTargets(db),
+		IncludeSubnets: IncludedSubnets(),
+		Routes:         warpRoutes(),
 		Notes: map[string]string{
 			"login":   "Identity enrollment uses Cloudflare Access. Open the login URL, sign in, then paste the com.cloudflare.warp:// token if the CLI does not pick it up automatically.",
 			"subnets": "Allowed private CIDRs come from Zero Trust tunnel routes and the device profile Split Tunnels list. Add those CIDRs here to probe them after the client connects.",

@@ -9,6 +9,11 @@ export type ProbeTarget = {
   port?: number
 }
 
+export type IncludeSubnet = {
+  address: string
+  description?: string
+}
+
 export type ProbeResult = {
   target: ProbeTarget
   address?: string
@@ -54,6 +59,7 @@ export type CfZeroTrustStatus = {
   install: InstallState
   enroll: EnrollState
   targets: ProbeTarget[]
+  include_subnets: IncludeSubnet[]
   routes: string[]
   notes?: Record<string, string>
 }
