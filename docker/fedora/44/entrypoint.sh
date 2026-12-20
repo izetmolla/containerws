@@ -87,6 +87,14 @@ start_direct() {
     /usr/sbin/sshd || true
   fi
 
+  # Direct mode has no systemd Restart=. Bring a previously installed engine
+  # back before cws starts supervising it.
+  if [ -x /usr/local/lib/containerws/docker-service.sh ]; then
+    /usr/local/lib/containerws/docker-service.sh start >/var/log/dockerd-ensure.log 2>&1 || true
+  elif [ -x /usr/local/lib/containerws/ensure-dockerd.sh ]; then
+    /usr/local/lib/containerws/ensure-dockerd.sh >/var/log/dockerd-ensure.log 2>&1 || true
+  fi
+
   exec /usr/local/bin/cws --start
 }
 

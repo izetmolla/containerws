@@ -12,6 +12,8 @@ import (
 	"regexp"
 	"strings"
 	"time"
+
+	"github.com/izetmolla/containerws/packages/dockerd"
 )
 
 var unitNameRe = regexp.MustCompile(`^[a-zA-Z0-9_.@-]+$`)
@@ -299,18 +301,6 @@ func dockerSockPath() string {
 	return "/var/run/docker.sock"
 }
 
-func dockerdBin() string {
-	for _, p := range []string{"/usr/local/bin/dockerd", "/usr/bin/dockerd"} {
-		if st, err := os.Stat(p); err == nil && !st.IsDir() {
-			return p
-		}
-	}
-	if p, err := exec.LookPath("dockerd"); err == nil {
-		return p
-	}
-	return "dockerd"
-}
-
 func summarize(units []UnitStatus) string {
 	if len(units) == 0 {
 		return "unmanaged"
@@ -427,61 +417,15 @@ func ControlUnits(action string, units []string) (Status, error) {
 }
 
 func controlDockerDirect(action string) error {
+	ctx, cancel := context.WithTimeout(context.Background(), 50*time.Second)
+	defer cancel()
 	switch action {
 	case "start":
-		if dockerEngineReachable() {
-			return nil
-		}
-		bin := dockerdBin()
-		cmd := exec.Command(bin, "--host=unix://"+dockerSockPath())
-		logFile, err := os.OpenFile("/var/log/dockerd.log", os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644)
-		if err != nil {
-			cmd.Stdout = nil
-			cmd.Stderr = nil
-		} else {
-			cmd.Stdout = logFile
-			cmd.Stderr = logFile
-		}
-		if err := cmd.Start(); err != nil {
-			if logFile != nil {
-				_ = logFile.Close()
-			}
-			return fmt.Errorf("start dockerd: %w", err)
-		}
-		// Detach — do not wait on dockerd.
-		go func() {
-			_ = cmd.Wait()
-			if logFile != nil {
-				_ = logFile.Close()
-			}
-		}()
-		deadline := time.Now().Add(20 * time.Second)
-		for time.Now().Before(deadline) {
-			if dockerEngineReachable() {
-				return nil
-			}
-			time.Sleep(400 * time.Millisecond)
-		}
-		if dockerEngineReachable() {
-			return nil
-		}
-		return errors.New("dockerd started but API did not become ready (see /var/log/dockerd.log)")
+		return dockerd.Start(ctx)
 	case "stop":
-		_ = exec.Command("pkill", "-x", "dockerd").Run()
-		deadline := time.Now().Add(10 * time.Second)
-		for time.Now().Before(deadline) {
-			if !dockerdProcessRunning() && !dockerEngineReachable() {
-				_ = os.Remove(dockerSockPath())
-				return nil
-			}
-			time.Sleep(300 * time.Millisecond)
-		}
-		_ = exec.Command("pkill", "-9", "-x", "dockerd").Run()
-		_ = os.Remove(dockerSockPath())
-		return nil
+		return dockerd.Stop()
 	case "restart":
-		_ = controlDockerDirect("stop")
-		return controlDockerDirect("start")
+		return dockerd.Restart(ctx)
 	default:
 		return fmt.Errorf("unsupported action %q", action)
 	}

@@ -17,6 +17,7 @@ import (
 	"github.com/izetmolla/containerws/modules"
 	"github.com/izetmolla/containerws/modules/mcp"
 	settingsupdate "github.com/izetmolla/containerws/modules/settings/update"
+	"github.com/izetmolla/containerws/packages/dockerd"
 	"github.com/izetmolla/containerws/packages/usersync"
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
@@ -147,6 +148,9 @@ func runServer(appClients *config.AppClients, syncUsers bool) error {
 	}
 
 	settingsupdate.StartBackgroundChecks()
+	// Direct-mode workspaces have no systemd Restart=. Keep dockerd up after
+	// SIGTERM / idle shutdown unless the user explicitly stopped the engine.
+	dockerd.StartWatch()
 
 	app := fiber.New(fiber.Config{
 		// Cloudflare Tunnel / reverse proxies speak HTTP to the origin while

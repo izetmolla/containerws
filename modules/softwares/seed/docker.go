@@ -325,6 +325,12 @@ mkdir -p /var/run /run /var/log /sys/fs/cgroup/docker 2>/dev/null || true
 if docker info >/dev/null 2>&1; then
   exit 0
 fi
+# Explicit Stop in direct mode writes this marker so a watchdog does not
+# immediately bring dockerd back. /var/run is cleared on container restart.
+if [ -f /var/run/containerws/docker.hold ]; then
+  echo "ensure-dockerd: docker held stopped" >&2
+  exit 1
+fi
 
 pid_alive() {
   local pid="$1"
@@ -411,9 +417,75 @@ EOF
   chmod 755 /usr/local/lib/containerws/ensure-dockerd.sh
 }
 
+write_service_helper() {
+  mkdir -p /usr/local/lib/containerws
+  cat > /usr/local/lib/containerws/docker-service.sh <<'EOF'
+#!/bin/bash
+# Start/stop Docker Engine in systemd or direct mode (cws as PID 1).
+set -euo pipefail
+export PATH="/usr/local/bin:$PATH"
+action="${1:-}"
+hold=/var/run/containerws/docker.hold
+
+has_systemd() {
+  command -v systemctl >/dev/null 2>&1 && [ -d /run/systemd/system ]
+}
+
+live_dockerd() {
+  local p state
+  for p in $(pgrep -x dockerd 2>/dev/null); do
+    state=$(awk '{print $3}' "/proc/$p/stat" 2>/dev/null) || continue
+    case "$state" in
+      Z*) continue ;;
+    esac
+    return 0
+  done
+  return 1
+}
+
+case "$action" in
+  start)
+    rm -f "$hold"
+    if has_systemd; then
+      systemctl start docker.service
+      exit $?
+    fi
+    exec /usr/local/lib/containerws/ensure-dockerd.sh
+    ;;
+  stop)
+    mkdir -p /var/run/containerws
+    printf 'stopped\n' > "$hold"
+    if has_systemd; then
+      systemctl stop docker.service 2>/dev/null || true
+    fi
+    pkill -x dockerd 2>/dev/null || true
+    pkill -x containerd 2>/dev/null || true
+    for i in $(seq 1 20); do
+      live_dockerd || break
+      sleep 0.3
+    done
+    if live_dockerd; then
+      pkill -9 -x dockerd 2>/dev/null || true
+    fi
+    rm -f /var/run/docker.sock /run/docker.sock
+    ;;
+  restart)
+    "$0" stop
+    "$0" start
+    ;;
+  *)
+    echo "usage: docker-service.sh start|stop|restart" >&2
+    exit 2
+    ;;
+esac
+EOF
+  chmod 755 /usr/local/lib/containerws/docker-service.sh
+}
+
 configure_iptables
 write_systemd_unit
 write_ensure_helper
+write_service_helper
 
 echo "==> Installing systemd unit + ensure-dockerd helper"
 
@@ -470,10 +542,15 @@ export DEBIAN_FRONTEND=noninteractive
 echo "==> Stopping Docker"
 systemctl stop docker.service 2>/dev/null || true
 systemctl disable docker.service 2>/dev/null || true
+mkdir -p /var/run/containerws
+printf 'stopped\n' > /var/run/containerws/docker.hold
+pkill -x dockerd 2>/dev/null || true
+pkill -x containerd 2>/dev/null || true
 
 echo "==> Removing Docker binaries and systemd unit"
 rm -f /usr/local/bin/docker /usr/local/bin/dockerd /usr/local/bin/docker-proxy       /usr/local/bin/docker-init /usr/local/bin/containerd /usr/local/bin/containerd-shim-runc-v2       /usr/local/bin/ctr /usr/local/bin/runc /usr/local/bin/docker-compose       /usr/libexec/docker/cli-plugins/docker-buildx 2>/dev/null || true
 rm -f /etc/systemd/system/docker.service /etc/systemd/system/docker.socket 2>/dev/null || true
+rm -f /usr/local/lib/containerws/ensure-dockerd.sh /usr/local/lib/containerws/docker-service.sh
 systemctl daemon-reload 2>/dev/null || true
 
 echo "==> Optional: leave /var/lib/docker intact (data). Uncomment to wipe."
@@ -493,9 +570,9 @@ func dockerCatalogItem() catalogItem {
 			ServiceUnits:   []string{"docker.service"},
 			CanControl:     true,
 			ControlBackend: "docker",
-			StartCommand:   "systemctl start docker.service",
-			RestartCommand: "systemctl restart docker.service",
-			StopCommand:    "systemctl stop docker.service",
+			StartCommand:   "/usr/local/lib/containerws/docker-service.sh start",
+			RestartCommand: "/usr/local/lib/containerws/docker-service.sh restart",
+			StopCommand:    "/usr/local/lib/containerws/docker-service.sh stop",
 			Icon:           "Container",
 			Color:          "#2496ED",
 			Order:          3,
